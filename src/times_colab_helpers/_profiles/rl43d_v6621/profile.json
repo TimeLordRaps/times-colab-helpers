@@ -1,0 +1,233 @@
+{
+  "default_drive_root": "/content/drive/MyDrive/RL43D_RLVR_RSI",
+  "default_work_root": "/content/RL43D_Release_Additions",
+  "description": "RL43D native inference, HTML rendering, MCP, GGUF, benchmarks, and frozen-judge RL/RSI.",
+  "expected_gguf_recipe_sha256": "c57a9ec2e9204972474c7b542d7b862e5e2af64aaabcdb98c5f75c696c744af4",
+  "extension_manifest_sha256": "983b2671ef68734edc6127e43fc2f22513748b0786c1d0553ad05acd07a6eeaf",
+  "external_files": [
+    "release_tools/native_source_manifest.json"
+  ],
+  "files": {
+    ".gitignore": {
+      "sha256": "b0a06e6089231e391e7ec265389cfd93ceb7b9a1e4a5531130df28bee03fdd83",
+      "size": 80
+    },
+    "AGENTS.md": {
+      "sha256": "141b4cb21c0ec16adddc3ef595ecf86a3041f04d46d804a206a764964dd926c6",
+      "size": 5113
+    },
+    "LICENSE-HARNESS.txt": {
+      "sha256": "efe39a1ca60430b900bd38b7dc25f6f102e314f7be3ad90711db3736a1560e13",
+      "size": 1270
+    },
+    "QUICKSTART.md": {
+      "sha256": "f14c5a9c21966f3f2fe973811c393143a321ad8b52696252a7261c5625664948",
+      "size": 7876
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "sha256": "d13f39c845b8843413160390e4649324da8fbd1a55e948fd10c2de02d3b2d0cb",
+      "size": 1815
+    },
+    "examples/island.txt": {
+      "sha256": "9622d772e19c18dfc4c6be6438c8ff079c93451dda3e1433a1bdd1128413c0ec",
+      "size": 641
+    },
+    "examples/kinetic_sculpture.txt": {
+      "sha256": "960fbab9e6a27c4f0a2fed60fe7f6b1a77fe5b6e4c2a247a7830853fb1c70d4a",
+      "size": 576
+    },
+    "harness/__init__.py": {
+      "sha256": "f75b5e95caa202a002a7525026322ef7ce5f39da059246ba5f8a3ba93482d2f5",
+      "size": 92
+    },
+    "harness/assets/THREE_LICENSE.txt": {
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+      "size": 1081
+    },
+    "harness/assets/three_0.160.0.module.js": {
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "size": 1272972
+    },
+    "harness/browser_setup.py": {
+      "sha256": "8f6fe46e51b29ef72600738cc5afb3d3e1d4f4b4a5c71db3c3e444bc65b32b6b",
+      "size": 12411
+    },
+    "harness/cli.py": {
+      "sha256": "1fd71f801710cf17d1d46b28a95e3ab45460e73d1a5b57ebb62b64a50cbf7700",
+      "size": 12296
+    },
+    "harness/contracts.py": {
+      "sha256": "6184f9c2bb9df0615eba339ddd3cb022f08b820396b411bea69141cdd894d729",
+      "size": 10837
+    },
+    "harness/inference.py": {
+      "sha256": "af97cbd536b4ebbb53ca2bc3dc851bec95c564d806c4c8ae812516fd594f1274",
+      "size": 16629
+    },
+    "harness/rendering.py": {
+      "sha256": "ba0db6762586aeacf0e204f8c2daa082f4bd52e0fbaae6e645b5ec4b1c8636e2",
+      "size": 21590
+    },
+    "harness_manifest.json": {
+      "sha256": "e42277e60e02078403a0a0f05e0f98f593f69a66d876df4e3cd599935f1837e9",
+      "size": 2745
+    },
+    "release_tools/AGENTS.md": {
+      "sha256": "4c335c72d34fd6895c5d71bf6e723282446cffb628b25efa52db73dbbc710216",
+      "size": 3640
+    },
+    "release_tools/README.md": {
+      "sha256": "22ad140d1d67a9346b8f2f5e90693d822ad94239c12f5b01a319d5d206281f01",
+      "size": 17472
+    },
+    "release_tools/RLVR_RSI.md": {
+      "sha256": "ca58800e7a9436fa63601dba464fa181b89648e3a0e7014ec065354a7c9ee460",
+      "size": 6874
+    },
+    "release_tools/benchmark.py": {
+      "sha256": "3dc86137f4ee3ad3b4333afd4b07369509845d5b8d7bb1e285f8cc9d7b174bac",
+      "size": 31505
+    },
+    "release_tools/benchmark_mirror.py": {
+      "sha256": "fed49a0d35bdad5cdc4a51b8832516445d5241d8cb8deec7320f6d6b6819a59d",
+      "size": 42502
+    },
+    "release_tools/extension_manifest.json": {
+      "sha256": "983b2671ef68734edc6127e43fc2f22513748b0786c1d0553ad05acd07a6eeaf",
+      "size": 4952
+    },
+    "release_tools/gguf.py": {
+      "sha256": "dca064221232288816f6961e99813554094ad85295209b1ee9bd063827b2ce25",
+      "size": 34185
+    },
+    "release_tools/gguf_backend.py": {
+      "sha256": "5ad38bb853dcbe46b7afc5195a96b136620e9f2163700288931e07c19ce9d430",
+      "size": 20056
+    },
+    "release_tools/llama_tools.py": {
+      "sha256": "4f6628772bf34c9e34e9933a692e7dec2a896926ffec1f75edf1f9b0f2a5ec8e",
+      "size": 15824
+    },
+    "release_tools/mcp_client_example.py": {
+      "sha256": "2b91d10c9afc32b44e5986d3ad367bd7f8623de6bb3fdf9a695966f779878ce3",
+      "size": 1857
+    },
+    "release_tools/mcp_server.py": {
+      "sha256": "695f0df1506814a3edb40758b905af2f80a7b293c5beb1647e7da56bae8255e4",
+      "size": 16271
+    },
+    "release_tools/mcp_worker.py": {
+      "sha256": "226e16c721cdc8b5794280b9649f2439cf2a9c0853fe5ff7101f6fe5c0d7fb18",
+      "size": 5103
+    },
+    "release_tools/native_contract.json": {
+      "sha256": "df1d610a4fa8dd664e85710714da3a274f8c8323e920b02b2557f8cda3841c85",
+      "size": 3442
+    },
+    "release_tools/native_kernel_recovery.py": {
+      "sha256": "ac5daf1308b467939373218439871232db939bbef32e21bff6d1c2004f217322",
+      "size": 24671
+    },
+    "release_tools/native_source_manifest.json": {
+      "sha256": "a6c8d6bbcce3aef96965600d5127579e306fcc46e2226553a4a000fda48dea44",
+      "size": 14469
+    },
+    "release_tools/process_control.py": {
+      "sha256": "a9e5da32c3d9b2a0c4eba4471de418c173b7c2bbdd050957ac4b1d3e8114f5dc",
+      "size": 4534
+    },
+    "release_tools/publish_extensions.py": {
+      "sha256": "6639e983eb8508948533d370dfa135198e5560a433d6551fc8e19c2265914a1a",
+      "size": 55896
+    },
+    "release_tools/requirements-conversion.txt": {
+      "sha256": "0a7dfe32cc5387a441f267565c20f734e437ceb6a92369bb77cfd4f95cee5b5e",
+      "size": 331
+    },
+    "release_tools/requirements-release.txt": {
+      "sha256": "dec05e751512ff23c59f0fe8de63d0e369c3cc2052aa5f0ccd9c28e319621dac",
+      "size": 297
+    },
+    "release_tools/requirements-rlvr.txt": {
+      "sha256": "0a2e36c46c6e6872114251533093cbdc4531ed0ae5433d4b743bad19fca531df",
+      "size": 351
+    },
+    "release_tools/rlvr_calibration.py": {
+      "sha256": "1bdaadbd55a39e3f6fed1bbf0409b562092dc93c2dd421d05d8e566336526960",
+      "size": 8386
+    },
+    "release_tools/rlvr_config.json": {
+      "sha256": "11027d87b2a4c61784b1407e2a2ea7bc3aa3768fefe03ebee18f1a6a441c20fa",
+      "size": 10116
+    },
+    "release_tools/rlvr_judge.py": {
+      "sha256": "d71723f28afc5c828aa3857481ec7478b2f1cc83d4d05ebc636221ce26d3da9a",
+      "size": 22920
+    },
+    "release_tools/rlvr_policy.py": {
+      "sha256": "f8e2c05d49780443c3acf70ac7f68205f7c7d02df67bd7fd998c9169842211ad",
+      "size": 23941
+    },
+    "release_tools/rlvr_prepare.py": {
+      "sha256": "9658d170e1d20d0bdf42c094aecba7d7710c2a9f12df97ec11a91aeec138067d",
+      "size": 4962
+    },
+    "release_tools/rlvr_rewards.py": {
+      "sha256": "a1b2cfd631ef133f7ea796ea49ddc5d039f89b6cccdef5cd621f477ee0ba12ac",
+      "size": 3648
+    },
+    "release_tools/rlvr_setup.py": {
+      "sha256": "cf7d2adb70114ddbf2c170fe4b293af859f3669de348e86d6151f698621c3e7c",
+      "size": 7270
+    },
+    "release_tools/rlvr_storage.py": {
+      "sha256": "e20c5c788c3129bed84976963a4169b1c7dd8b4d3b20c9a437b20bc48053c08b",
+      "size": 11795
+    },
+    "release_tools/rlvr_train.py": {
+      "sha256": "a246f9ef9efc97e6bef7720b24ee9dd759495239faac3b6f0de9398d39e0f641",
+      "size": 40660
+    },
+    "release_tools/rlvr_verifier.py": {
+      "sha256": "4f02055370b2dc2500cbd8ee91792841378feeb95dca3974cb61d91d3cc13f3b",
+      "size": 25154
+    },
+    "release_tools/setup_extensions.py": {
+      "sha256": "18562b00b143ab10db025154e8b78ef39aa03b1d1ea885742db18f086796e8a7",
+      "size": 12836
+    },
+    "requirements-inference.txt": {
+      "sha256": "95f05c9017513b229ae1d9dbfcfa905342645f62db3300576a6fdbde88f48025",
+      "size": 216
+    },
+    "requirements-render.txt": {
+      "sha256": "c889cd6fc810ee6f754e0a0f97d2ab76c04d08f5f11f99502ff0aa285d7b8638",
+      "size": 94
+    },
+    "run_harness.py": {
+      "sha256": "7446bd3c15307a0320ba04ea6e305acf0509e1294edf78f7bc3a636deaa79c53",
+      "size": 771
+    },
+    "setup_harness.py": {
+      "sha256": "73700b4a6249565d6e67034110b277e2bfa8d0d8911feb4bac93ec6248da3b74",
+      "size": 9751
+    },
+    "tests/test_runtime.py": {
+      "sha256": "90409e52de07ea6c9bcf35e270c2b81336aeea555222f0e08ef79b4ac942c64d",
+      "size": 19707
+    }
+  },
+  "harness_manifest_sha256": "e42277e60e02078403a0a0f05e0f98f593f69a66d876df4e3cd599935f1837e9",
+  "kind": "release",
+  "minimum_gpu_memory_bytes": 65048817056,
+  "model_repo_id": "TimeLordRaps/Qwen3.5-9B-3D-AGENT",
+  "name": "rl43d-v6621",
+  "original_experiment_id": "78286207136faa08434f8adcdb169c8687f4f0fe3196b0204681553cd84f285f",
+  "publication_private": true,
+  "schema": "times-colab-helpers.profile.v1",
+  "source_archive_sha256": "9fe87bb56050fbd7bd98a60ef7dc916c0b1cdd5de20ef61687113f0f0fbc8d7a",
+  "source_revision": "545a8d84b8d17a48c73504442754134e7d13cc16",
+  "source_subdirectory": "source",
+  "upstream_extension_manifest_sha256": "957e8f965a40205ac6917242f97f2045ecce9686126a94c7951d92b7eab433d0",
+  "version": "1.1.1"
+}

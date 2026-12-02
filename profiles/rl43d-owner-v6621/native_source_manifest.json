@@ -1,0 +1,267 @@
+{
+  "schema": "rl43d-drive-native-model-release.v1",
+  "created_at_utc": "2026-11-24T11:16:04.358760+00:00",
+  "release_status": "native_model_files_complete",
+  "workflow_status": "incomplete_benchmarks_and_gradient_study_pending",
+  "folder_id": "1tZzNdx8fx5Y08aLXVoyWJriqNIWOqsXJ",
+  "folder_url": "https://drive.google.com/drive/folders/1tZzNdx8fx5Y08aLXVoyWJriqNIWOqsXJ",
+  "campaign_hash": "48b8a6630f42a328d5c50003d988c971651e4662cb4791e5f6d35b026ef953f6",
+  "source_state_sequence": 416,
+  "source_drive_manifest_sha256": "1a60bd0dcf61e3ad47152ecf15dac0998a46f6bc43fe196787137fb7b0dccf3b",
+  "checkpoint_sha256": "fbffac30c6d3b8ad53ea3cdbeae2ae89bd04337c900756e393f89cc0d8773ef1",
+  "training_identity_sha256": "dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67",
+  "selected_step": 256,
+  "base_model": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+  "base_revision": "1f09ddcc1a0ea45751ae0dfe2af20d533168c46f",
+  "native_export_file_count": 19,
+  "total_native_export_bytes": 18840109387,
+  "weight_bytes": 18819720304,
+  "files": {
+    "chat_template.jinja": {
+      "file_id": "1KezoqB5Gc7yzoTHFW2fWqOVRVSPl7UJA",
+      "size": 3916,
+      "sha256": "59a64ebb4df6d1489d09a91267cf3ceb106162d4a893c4f84833cfb8c897ff63",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1KezoqB5Gc7yzoTHFW2fWqOVRVSPl7UJA/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "config.json": {
+      "file_id": "1nqjDo5MHHJGe7DPUVpv-tLZ3KeXCCKGV",
+      "size": 2943,
+      "sha256": "87e4c3261ab474c45cbeacc6c25daf7c2df909015ca8a303df10f0707a8d2d95",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1nqjDo5MHHJGe7DPUVpv-tLZ3KeXCCKGV/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "full_parameter_training_receipt.json": {
+      "file_id": "1dZwYUtFb5rZAFfhx2ZT_wwIgDX0OXOVG",
+      "size": 3780,
+      "sha256": "347ca37ad46384c0d362676012b7d01cedba5e5041432a63234269671fbb445a",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1dZwYUtFb5rZAFfhx2ZT_wwIgDX0OXOVG/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "generation_config.json": {
+      "file_id": "1PUH6At7Na7jf4rXj9jdyhjxT1XjVtmBN",
+      "size": 162,
+      "sha256": "28b3906c657662cca414a2fd14ba20cc60ae27e9353d4db3f5feac4b78b491cb",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1PUH6At7Na7jf4rXj9jdyhjxT1XjVtmBN/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "model-00001-of-00010.safetensors": {
+      "file_id": "1k3Al9eMRJQ8mVrDYdPjFD7EgDdtfAiI8",
+      "size": 2034237568,
+      "sha256": "071f4396af37f18ece83a9b53b5a91d908433138691c38e909e7221f1457c7eb",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1k3Al9eMRJQ8mVrDYdPjFD7EgDdtfAiI8/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "12c5LIoVcwwc4zb0pafAkzgGXyhlZ1Xpx",
+      "source_recorded_md5": "edcee4ef199d87d449e3165f84519b99"
+    },
+    "model-00002-of-00010.safetensors": {
+      "file_id": "1YPC5f3dnQ2tJ8h6mpmPIpFzHleUvY0Vp",
+      "size": 2034237592,
+      "sha256": "e9d4606090705953c8bc7fb6a07ebf8f8d784924feff364db28cbb03d95a6875",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1YPC5f3dnQ2tJ8h6mpmPIpFzHleUvY0Vp/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "154pfmCZpg9JkvoQMV6W0F0SZMV0R6DGf",
+      "source_recorded_md5": "922978f56f21310cb12d165b58652ffb"
+    },
+    "model-00003-of-00010.safetensors": {
+      "file_id": "1AvHAGGr-sJflBM3fFxnJGu2btd-_GWr_",
+      "size": 1965378120,
+      "sha256": "eb55f544a46fd76d4d3637c3622aea55f7639df399580f2d47898016f628c82e",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1AvHAGGr-sJflBM3fFxnJGu2btd-_GWr_/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "13h8nQnE5pTM5m_Tql_Ktl0-aazOxypFG",
+      "source_recorded_md5": "e031ca56f3dd053d5af80132e89d28cc"
+    },
+    "model-00004-of-00010.safetensors": {
+      "file_id": "1C02Vzd4aVTN1AMpkNfY6lya3AqypEt9e",
+      "size": 1998940424,
+      "sha256": "698b52702e09c4f19033c2df2c4ea86544653ebab261fcd2f6d50600f0456f7a",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1C02Vzd4aVTN1AMpkNfY6lya3AqypEt9e/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "1YvTHYV_BDZWIJBqzgy4G9p3wPYk0u5oh",
+      "source_recorded_md5": "392dd7e27927e9a5ea5fa0f0db4cda03"
+    },
+    "model-00005-of-00010.safetensors": {
+      "file_id": "1aI9J5zVFOUWhkvVsTCtbW0fbjXLGH6zK",
+      "size": 1998333688,
+      "sha256": "6f72f51b80953e94d8eb84f86bf881bb7b9b02908799d2a1a8e147c69973943c",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1aI9J5zVFOUWhkvVsTCtbW0fbjXLGH6zK/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "1k1Ksd_zXYHScPdNeDHo2fIDXhA4VTN1H",
+      "source_recorded_md5": "fc8cf74daac4a58d98a5d4e7f2af959a"
+    },
+    "model-00006-of-00010.safetensors": {
+      "file_id": "1B3jy_7pyZUbwCSxj-bSqTUjkLSe3ylU0",
+      "size": 1965386568,
+      "sha256": "0181a51bc4884090687ff199de8b9296bd75b2d3fad34829981b4ac8a432d1c2",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1B3jy_7pyZUbwCSxj-bSqTUjkLSe3ylU0/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "1h-ZH21Y7YQ3ZSrixCgriRB_O6BIJ5BGx",
+      "source_recorded_md5": "db25fcd56e8fe0285bed189b7d431372"
+    },
+    "model-00007-of-00010.safetensors": {
+      "file_id": "1BSjRnHcTRxStKI_M7D3yoaq2IwlvORxv",
+      "size": 1931224240,
+      "sha256": "0364d5cee7388d03b122f3192a2ae49be980c7f54f3b37bd2b74c95e54840639",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1BSjRnHcTRxStKI_M7D3yoaq2IwlvORxv/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "1BoIRLtAUIJY6xGbjI_lvHCxNGY11G5qa",
+      "source_recorded_md5": "9afaff28b72531f0a0bb0f218fff71bb"
+    },
+    "model-00008-of-00010.safetensors": {
+      "file_id": "1NZkqKw3Z8eBuAdssbl3tfe5jR1vcyo2E",
+      "size": 1931240872,
+      "sha256": "4a273b5acd85bad5d6c0beba80301ee58687ae66041b722a98319863395816af",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1NZkqKw3Z8eBuAdssbl3tfe5jR1vcyo2E/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "1f5a9I9AY0yGWVjMzmuju0aGpV0xV1SrJ",
+      "source_recorded_md5": "09394979093862f79ea3973691dad2c1"
+    },
+    "model-00009-of-00010.safetensors": {
+      "file_id": "16-3VVzesPQPdif0Hruh8iDDzt8DnK-G4",
+      "size": 1973177136,
+      "sha256": "a2ec54466cdb89cf3e16570f5f4d930b118b996a844b59a6fa305ae9ac34b085",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/16-3VVzesPQPdif0Hruh8iDDzt8DnK-G4/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "17cMwZP-kMneglVY7jda_QCmfmc7N-owU",
+      "source_recorded_md5": "48af52b52f7ecb8a2c1bdc609051df19"
+    },
+    "model-00010-of-00010.safetensors": {
+      "file_id": "1PY2XdD1b1I8vEaMkKp4Fx9xSYgwIjlCv",
+      "size": 987564096,
+      "sha256": "fd31b9adef4552e0e8f46a5712bd9f2a598b63181119464c5a7174229d2e3c67",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1PY2XdD1b1I8vEaMkKp4Fx9xSYgwIjlCv/view",
+      "verification": "Drive server-side file copy; source recorded SHA256 and MD5; copied name, size, parent and private visibility checked. No full tensor download.",
+      "source_object_id": "16PwWDCjNIb-Nne3CuVinsbc0_fdSDVZI",
+      "source_recorded_md5": "992275f14bdfccdca941d2a21473d228"
+    },
+    "model.safetensors.index.json": {
+      "file_id": "16lugYWR8AnMc8UAIveM2g3C-fP2zJdby",
+      "size": 69253,
+      "sha256": "e6b1277a7962e812d1a3f6773ac6c55cc32f203b9af71e2d320e482b744d7608",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/16lugYWR8AnMc8UAIveM2g3C-fP2zJdby/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "parameter_update_evidence.json": {
+      "file_id": "1ZDakUmi4LcyhPEp51sINBE43LPaThWPT",
+      "size": 317318,
+      "sha256": "ebcee6103db44209b2ad1a44a7f52a742434778ed702bbcc5bd95a9e98585d23",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1ZDakUmi4LcyhPEp51sINBE43LPaThWPT/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "processor_config.json": {
+      "file_id": "1-BOhSuT4qsmB6DUJHYp5F1t1cPLMX_9H",
+      "size": 1220,
+      "sha256": "bfbc24af59a3e73a9cd0653b8d4ae758dfaec4e3e6c15dfb1c6c8ee8d5683c85",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1-BOhSuT4qsmB6DUJHYp5F1t1cPLMX_9H/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "tokenizer.json": {
+      "file_id": "1y1PAHIqwf1-I0gZCgko-umgPPJl_rD2D",
+      "size": 19989325,
+      "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1y1PAHIqwf1-I0gZCgko-umgPPJl_rD2D/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    },
+    "tokenizer_config.json": {
+      "file_id": "1RIMSaWNM_FYmWGj-8nqaVz0braON5zRc",
+      "size": 1166,
+      "sha256": "5f7aa0d810000c4a0940b35c8f16e56c3439260fccc13a321826ebc3ccf2501f",
+      "encoding": "identity",
+      "url": "https://drive.google.com/file/d/1RIMSaWNM_FYmWGj-8nqaVz0braON5zRc/view",
+      "verification": "Full uploaded bytes downloaded and SHA256/size checked against original export receipt."
+    }
+  },
+  "historical_publication_evidence": {
+    "file_id": "1HDddKmJzQO5hkWqGCIspXBZ2GeZJH1tL",
+    "url": "https://drive.google.com/file/d/1HDddKmJzQO5hkWqGCIspXBZ2GeZJH1tL/view?usp=drivesdk",
+    "size": 32263,
+    "sha256": "3b00adc4b4dfdddb26824ed68966c904ce8749284846bd03f39b08f8b34e5a17",
+    "encoding": "zip",
+    "files": {
+      "README.md": {
+        "git_blob_sha1": "ead4b70119e26e66ddb9b7f9577b4d71070697fc",
+        "sha256": "c8096198379300ebbd9781cec517511f77883dff37ad3e0c6ebf4527d246f399",
+        "size": 10948
+      },
+      "card_receipt.json": {
+        "git_blob_sha1": "c872d1d299dc419424bf1d67545ff3f17c945fce",
+        "sha256": "94b398a8d9d1b43c48bd80c0f77d8798e59ea434cd04dfbda80314ba792a2757",
+        "size": 867
+      },
+      "provenance.json": {
+        "git_blob_sha1": "9ccccfa5e3671ec290603ddda92caa6bc9f439bd",
+        "sha256": "3bf85b035b540797d5a31ad36985ba39e120d4b43832f32cc57b8eb0a22fbe60",
+        "size": 1249
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/QWEN_ANCESTOR_APACHE_LICENSE.txt": {
+        "git_blob_sha1": "f938136e3adacfd92be087f6e113b5d6d97f678f",
+        "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+        "size": 11544
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/dataset_release.json": {
+        "git_blob_sha1": "fe41dba5dddced0d7fed197b51e00cf0bafea3f4",
+        "sha256": "90efbf04100b0199d7ed7ef53ed90e9220691d05f2b9e5cc8594d8fb445b005e",
+        "size": 62844
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/export_receipt.json": {
+        "git_blob_sha1": "5e6a1528a117d766104f95e0cf5263feae43127d",
+        "sha256": "d583090a6380feb84d4ca1aa91387c84067e2643f80f34313d027d493f1da503",
+        "size": 5389
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/training_receipt.json": {
+        "git_blob_sha1": "b7844af7eec433af69bc60167c2aa151a94cbd8b",
+        "sha256": "18069766f883ba13747dd8074bca673e2e0851afd6abe4ff7d393bdabed4d0b6",
+        "size": 3781
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/upstream/README.md": {
+        "git_blob_sha1": "32849771e250633043be425d6ccaf8194105687e",
+        "sha256": "2df418b6e978a8c46ac2b9e60fb4efbddac5fb5be122f196fb8520a0ba68a59d",
+        "size": 4999
+      },
+      "training/v6/dc8792179f3ba2b7848bc50095f4726ed45222665044f6594b9570d57978fa67/upstream_notice.json": {
+        "git_blob_sha1": "37d9f054b152d1b367e0e6291efe66d05efa8a9d",
+        "sha256": "9c459262308d1d934ec52bc9e9aeb29f1cf6ef8ea8ad8c647e3e60bf47d35609",
+        "size": 432
+      }
+    }
+  },
+  "verification_scope": {
+    "small_files_full_readback": 9,
+    "weight_files_server_side_copy_and_metadata": 10,
+    "fresh_tensor_download_or_reload_performed": false,
+    "original_export_standalone_reload_verified": true
+  },
+  "training_runtime": {
+    "bitsandbytes": "0.50.2",
+    "cuda": "13.0",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "device_capability": [
+      12,
+      0
+    ],
+    "fla-core": "0.6.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.3",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.17.0"
+  }
+}

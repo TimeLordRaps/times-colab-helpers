@@ -1,0 +1,7 @@
+# torch / torchvision are installed first from the selected official PyTorch index.
+transformers==5.17.0
+accelerate==1.12.0
+huggingface-hub==1.33.0
+safetensors>=0.8.0,<1.0
+sentencepiece>=0.2.1,<0.3
+protobuf>=5.29,<8

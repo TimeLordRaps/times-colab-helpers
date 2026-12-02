@@ -1,0 +1,12 @@
+# Isolated from both the release operator and native inference environments.
+# CPU torch==2.11.0 is installed separately from the official CPU wheel index.
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+numpy==2.2.6
+safetensors==0.7.0
+protobuf==4.25.8
+sentencepiece==0.2.1
+PyYAML==6.0.3
+tqdm==4.70.1
+jinja2==3.1.6
