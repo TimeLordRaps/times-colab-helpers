@@ -1,3 +1,5 @@
+> **Extraction review branch:** The reusable Python implementation is available here for review. The historical private profiles and bundled renderer have not been committed. Automatic approval review blocked the private-profile transfer pending explicit authorization. Use the [complete private source archive on Drive](https://drive.google.com/file/d/1jFCoQqDWc2OFGYlNVIB4gKmakBQBM65i/view) for the complete 251-file project, or [open the ready Colab launcher](https://colab.research.google.com/drive/1V9rWrkVRC9SNW0QXWZxxuFR8SUHS1M3w). This preview checkout is not the complete installable distribution.
+
 # times-colab-helpers
 
 **Small notebooks. Reusable Python. Recoverable experiments.**

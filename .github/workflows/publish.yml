@@ -1,0 +1,72 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version matching the selected v-prefixed tag, for example 0.1.0'
+        required: true
+        type: string
+      publish:
+        description: 'Publish reviewed artifacts publicly to PyPI'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e ".[dev]"
+      - name: Require matching version tag
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_REF: ${{ github.ref }}
+        run: |
+          python - <<'PY'
+          import os
+          from times_colab_helpers import __version__
+          if os.environ['RELEASE_VERSION'] != __version__:
+              raise SystemExit('Input version differs from package version')
+          if os.environ['RELEASE_REF'] != 'refs/tags/v' + __version__:
+              raise SystemExit('Run this workflow from the matching v-prefixed tag')
+          PY
+      - run: python -m pytest
+      - run: ruff check src tests scripts
+      - run: ruff format --check src tests scripts
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - run: python scripts/check_distribution.py dist/*
+      - name: Require public configuration before publication
+        if: inputs.publish
+        run: python scripts/check_distribution.py --public dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: reviewed-python-distributions
+          path: dist/
+
+  publish:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/times-colab-helpers
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: reviewed-python-distributions
+          path: dist/
+      - name: Publish using the configured PyPI trusted publisher
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

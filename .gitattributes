@@ -1,0 +1,4 @@
+* text=auto eol=lf
+/profiles/** -text
+/src/times_colab_helpers/_profiles/** -text
+*.ipynb text eol=lf
