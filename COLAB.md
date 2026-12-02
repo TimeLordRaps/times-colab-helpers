@@ -9,8 +9,8 @@ Google authorization and access to the private Hugging Face model. It does not
 need a GitHub token or an already-published PyPI release.
 
 - [Package wheel on Drive](https://drive.google.com/file/d/1rtTi1xVvJFYICesmL_0cJAL7sPC5rjFT/view)
-- Wheel size: 539,118 bytes
-- Wheel SHA-256: `a6c7466b505456ce0774ae4f24f5db1538d9434a1fa9fbb42fa9af16b6a4965a`
+- Wheel size: 539,122 bytes
+- Wheel SHA-256: `3eebb0f34adbee27f95d24d55addaa5a08eb7050a36937697d1cd54b6d0db30c`
 - Notebook: three cells, readable source, normal saved outputs enabled
 - Checkpoints: `/content/drive/MyDrive/RL43D_RLVR_RSI`
 

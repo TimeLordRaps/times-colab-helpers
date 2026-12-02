@@ -120,7 +120,7 @@ class RuntimeTests(unittest.TestCase):
             [sys.executable, "-c", "print('x'*1200000); print('final marker')"], callback=lambda event: None
         )
         self.assertLessEqual(len(result.output), 1024 * 1024)
-        self.assertTrue(result.output.endswith("final marker\n"))
+        self.assertTrue(result.output.endswith("final marker" + os.linesep))
 
     def test_utf8_diagnostic_tail_is_bounded_by_bytes(self):
         result = run_command(
@@ -129,7 +129,7 @@ class RuntimeTests(unittest.TestCase):
             callback=lambda event: None,
         )
         self.assertLessEqual(len(result.output.encode("utf-8")), 1024 * 1024)
-        self.assertTrue(result.output.endswith("final marker\n"))
+        self.assertTrue(result.output.endswith("final marker" + os.linesep))
 
     def test_public_token_and_url_patterns_redacted(self):
         text = "hf_123456abcdef ghp_abcdefghijklmnop https://user:password@example.com/x Bearer abcdef123456"

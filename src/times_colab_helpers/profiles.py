@@ -144,7 +144,7 @@ class Profile:
         # pip may compile package-data .py files during wheel installation.
         # These are never materialized into a runnable profile workspace.
         caches = tuple(
-            str(path.relative_to(self.source))
+            path.relative_to(self.source).as_posix()
             for path in self.source.rglob("*.pyc")
             if "__pycache__" in path.relative_to(self.source).parts
         )
@@ -191,7 +191,7 @@ class Profile:
             while pending:
                 directory = pending.pop()
                 for path in directory.iterdir():
-                    name = str(path.relative_to(target))
+                    name = path.relative_to(target).as_posix()
                     if path.is_symlink():
                         raise IntegrityError(f"Unexpected symlink in active profile tree: {name}")
                     if path.is_dir():

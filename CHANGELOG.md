@@ -6,6 +6,8 @@
 - Add verified external profile bindings to the Python API and CLI.
 - Preserve the exact 52-file runtime tree and registered experiment identity.
 - Fix source rematerialization after an owned virtual environment exists.
+- Normalize Windows profile paths to the portable manifest format and verify
+  process output using each platform's native line endings.
 - Complete private GitHub source migration and refresh the owner Colab.
 
 ## 0.1.0 — 2026-12-02

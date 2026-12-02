@@ -11,7 +11,7 @@ loaded or downloaded, and no GPU training was started for package validation.
 
 | Check | Observed result |
 | --- | --- |
-| Unit and integration suite | 127 passed in 18.59 seconds; see `validation.json` |
+| Unit and integration suite | 127 passed in 19.26 seconds; see `validation.json` |
 | Ruff lint and formatting | Passed |
 | Wheel and source distribution | Built and checked with Twine |
 | Distribution inventory | 51 public backend files verified; one exact owner manifest is supplied externally; historical private profiles and weights excluded |

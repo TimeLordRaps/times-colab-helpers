@@ -5,9 +5,9 @@
   "tests": {
     "passed": 127,
     "failed": 0,
-    "elapsed_seconds": 18.59,
+    "elapsed_seconds": 19.26,
     "scope": "Linux Python 3.12; Windows-specific behavior additionally covered with API fixtures",
-    "junit_sha256": "4087ef1c5c283a5e354f2e2bcb71bc339d079777830628eb41889c6b6ee4da71"
+    "junit_sha256": "61afe3070b7fdbbd65290735b415ecbda70b3d6824c492a323276637db09f2b6"
   },
   "lint": "passed",
   "format": "passed",
@@ -55,5 +55,6 @@
     "explicit_transport_amendments": 2
   },
   "readable_consumer_files_byte_verified": 20,
-  "scientific_campaign": "48b8a6630f42a328d5c50003d988c971651e4662cb4791e5f6d35b026ef953f6"
+  "scientific_campaign": "48b8a6630f42a328d5c50003d988c971651e4662cb4791e5f6d35b026ef953f6",
+  "portability_fix": "Normalize profile manifest paths with as_posix; preserve native process-output line endings."
 }
