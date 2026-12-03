@@ -1,9 +1,8 @@
 """Explicit access to verified scientific workflows kept outside the public wheel.
 
-Source inventories record any explicit transport amendments separately from
-historical scientific identity registries. A separate interpreter keeps the
-original top-level module names and runtime patches out of the importing
-notebook. Constructing the adapter performs no I/O.
+A separate interpreter keeps supplied top-level modules and runtime patches
+out of the importing notebook. The profile owns its model, data, hardware and
+access requirements. Constructing this adapter performs no I/O.
 """
 
 from __future__ import annotations
@@ -25,12 +24,12 @@ from .runtime import run_command
 
 
 class ScientificWorkflow:
-    """Materialize and explicitly run an independently supplied private profile.
+    """Materialize and explicitly run an independently supplied workflow profile.
 
     ``configure(hardware=...)`` is an offline configuration check. Hardware
     supplied there is an input, not evidence of an actual accelerator. ``run``
-    requires the historical dependencies and foreground authentication already
-    prepared; it probes the real CUDA device before starting workflow work.
+    requires the supplied profile dependencies and access already prepared.
+    Any real hardware probing is the responsibility of the supplied driver.
 
     Profiles are trusted Python source, not an untrusted plugin sandbox. A file
     manifest detects changed bytes; it does not authenticate a profile author.
@@ -106,6 +105,7 @@ class ScientificWorkflow:
         *,
         hardware: Mapping[str, Any] | None = None,
         phase: str | None = None,
+        resume: bool | None = None,
         timeout: float | None = None,
     ) -> dict[str, Any]:
         if hardware is not None and not isinstance(hardware, Mapping):
@@ -117,6 +117,7 @@ class ScientificWorkflow:
             "schema": "times-colab-helpers.scientific-request.v1",
             "operation": operation,
             "phase": phase,
+            "resume": resume,
             "hardware": dict(hardware) if hardware is not None else None,
             "work_dir": str(self.work_dir),
             "session_id": stamp,
@@ -152,26 +153,24 @@ class ScientificWorkflow:
             raise RuntimeError("Scientific child result must be a JSON object")
         return result
 
-    def configure(self, *, hardware: Mapping[str, Any], timeout: float | None = 120) -> dict[str, Any]:
-        """Resolve and verify the original campaign offline in a child process.
+    def configure(
+        self, *, hardware: Mapping[str, Any] | None = None, timeout: float | None = 120
+    ) -> dict[str, Any]:
+        """Ask the supplied driver to verify configuration in a child process.
 
-        This does not authenticate, install, load a model, or begin any workflow
-        phase. A supplied CPU fixture can verify configuration provenance but
-        must not be described as a live GPU capability test.
+        The driver controls configuration semantics. A supplied hardware mapping
+        is an input, not independent evidence of device capacity.
         """
         return self._invoke("configure", hardware=hardware, timeout=timeout)
 
     @staticmethod
     def _require_setup(setup_acknowledged: bool, resume: bool) -> None:
-        if resume is not True:
-            raise ValueError(
-                "This fixed historical campaign supports verified continuation only; resume must be True"
-            )
+        if type(resume) is not bool:
+            raise TypeError("resume must be Boolean")
         if setup_acknowledged is not True:
             raise RuntimeError(
-                "Scientific runtime setup has not been acknowledged. Prepare the profile's "
-                "requirements, native kernels, pinned browser, HF_TOKEN, and foreground Google "
-                "authorization first; then call with setup_acknowledged=True. No training started."
+                "Prepare the supplied profile's runtime requirements and access before starting; "
+                "then set setup_acknowledged=True."
             )
 
     def run(
@@ -182,17 +181,14 @@ class ScientificWorkflow:
         resume: bool = True,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        """Continue the complete original scientific workflow and final verifier.
+        """Execute the supplied driver with an explicit resume request.
 
-        This explicit call can train, generate, grade, publish, and retire only
-        the historical workflow's owned superseded checkpoints. It retains its
-        fixed private destinations and existing campaign identity. No implicit
-        wall-clock timeout is imposed. Completed work is reused only through the
-        original evidence checks. ``hardware`` is checked against a real CUDA
-        probe here; omitting it uses the actual probe automatically.
+        The caller-chosen driver owns its actions and resume policy. This adapter
+        provides source verification, process isolation and response checking;
+        it does not add model, cloud, checkpoint or publication destinations.
         """
         self._require_setup(setup_acknowledged, resume)
-        return self._invoke("run", hardware=hardware, timeout=timeout)
+        return self._invoke("run", hardware=hardware, resume=resume, timeout=timeout)
 
     def run_phase(
         self,
@@ -203,13 +199,8 @@ class ScientificWorkflow:
         resume: bool = True,
         timeout: float | None = None,
     ) -> dict[str, Any]:
-        """Continue one named historical phase with durable reconciliation.
-
-        Dependencies must already exist in the verified campaign store. A phase
-        result is never represented as completion of the whole experiment.
-        Use ``run`` for the full ordered workflow and final verification gate.
-        """
+        """Execute one named phase; its result is not whole-workflow completion."""
         self._require_setup(setup_acknowledged, resume)
-        if not isinstance(phase, str) or not phase or not all(c.islower() or c == "_" for c in phase):
-            raise ValueError("phase must be a declared scientific phase name")
-        return self._invoke("phase", hardware=hardware, phase=phase, timeout=timeout)
+        if not isinstance(phase, str) or not phase or not all(c.isalnum() or c in "_-" for c in phase):
+            raise ValueError("phase must be a portable driver phase identifier")
+        return self._invoke("phase", hardware=hardware, phase=phase, resume=resume, timeout=timeout)

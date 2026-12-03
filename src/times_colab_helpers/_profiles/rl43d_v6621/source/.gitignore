@@ -1,6 +1,0 @@
-.venv-harness/
-.harness-browser-cache/
-.harness-setup/
-runs/
-__pycache__/
-*.pyc

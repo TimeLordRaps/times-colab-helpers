@@ -14,36 +14,25 @@ import shutil
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
 from .artifacts import _manifest_files, hash_file, materialize_tree, verify_manifest
 from .exceptions import IntegrityError
 
-_BUNDLED = {"rl43d-v6621": "rl43d_v6621"}
-
 
 @dataclass(frozen=True)
 class Profile:
     """A named source tree and its exact byte inventory.
 
-    Use :meth:`bundled` for the included RL43D release profile, or
-    :meth:`from_directory` for a trusted project profile you maintain yourself.
+    Use :meth:`from_directory` for a trusted project profile you maintain yourself.
+    No experiment or account configuration is bundled with this library.
     A matching hash establishes consistency, not independent author trust.
     """
 
     directory: Path
     manifest: dict[str, Any]
     _external_bindings: Mapping[str, Path] = field(default_factory=dict, repr=False, compare=False)
-
-    @classmethod
-    def bundled(cls, name: str = "rl43d-v6621") -> Profile:
-        if name not in _BUNDLED:
-            raise ValueError(f"Unknown bundled profile {name!r}; available: {', '.join(_BUNDLED)}")
-        return cls.from_directory(
-            Path(str(files("times_colab_helpers").joinpath("_profiles", _BUNDLED[name])))
-        )
 
     @classmethod
     def from_directory(cls, directory: str | os.PathLike[str]) -> Profile:
@@ -240,8 +229,3 @@ class Profile:
             "identity": self.identity,
             "model_repo_id": self.manifest.get("model_repo_id"),
         }
-
-
-def available_profiles() -> tuple[str, ...]:
-    """List installed profiles without loading a model or touching cloud storage."""
-    return tuple(_BUNDLED)

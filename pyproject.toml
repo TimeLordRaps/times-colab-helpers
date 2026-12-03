@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "times-colab-helpers"
 dynamic = ["version"]
-description = "Reproducible Colab workflows, verified checkpoints, scene agents, and explicit ML experiment orchestration."
+description = "Reusable model training, dataset judging, ranking, RL and bounded recursive improvement workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+license-files = ["LICENSE"]
 authors = [{name = "TimeLordRaps"}]
-keywords = ["colab", "checkpoints", "huggingface", "mcp", "gguf", "reproducibility"]
+keywords = ["colab", "training", "evaluation", "ranking", "reinforcement-learning", "checkpoints"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -25,21 +25,19 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-hub = ["huggingface-hub>=1.33,<2"]
-drive = ["google-auth>=2.63,<3", "google-api-python-client>=2.202,<3", "google-auth-httplib2>=0.4.4,<1"]
-mcp = ["mcp==2.3.0"]
-render = ["playwright==1.64.1", "pillow==12.0.0", "numpy==2.2.6"]
+training = ["torch>=2.7", "transformers>=4.56,<6", "datasets>=3,<6", "accelerate>=1,<2"]
+rl = ["torch>=2.7", "transformers>=4.56,<6", "datasets>=3,<6", "accelerate>=1,<2", "trl>=1.8,<2"]
+lora = ["peft>=0.17,<1"]
+mcp = ["mcp>=2.3,<3"]
+hub = ["huggingface-hub>=0.35,<2"]
 dev = ["pytest>=8,<10", "ruff>=0.12,<1", "build>=1.2,<2", "twine>=6,<7", "hatchling>=1.27,<2"]
 
 [project.scripts]
 times-colab = "times_colab_helpers.cli:main"
-times-colab-mcp = "times_colab_helpers.cli:mcp_main"
 
 [project.urls]
 Homepage = "https://github.com/TimeLordRaps/times-colab-helpers"
 Repository = "https://github.com/TimeLordRaps/times-colab-helpers"
-Issues = "https://github.com/TimeLordRaps/times-colab-helpers/issues"
-Documentation = "https://github.com/TimeLordRaps/times-colab-helpers/tree/main/docs"
 
 [tool.hatch.version]
 path = "src/times_colab_helpers/__init__.py"
@@ -50,21 +48,19 @@ core-metadata-version = "2.4"
 
 [tool.hatch.build.targets.sdist]
 core-metadata-version = "2.4"
-include = ["/src", "/tests", "/docs", "/examples", "/scripts", "/licenses", "/README.md", "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/pyproject.toml"]
-exclude = ["/profiles", "**/__pycache__", "*.pyc", "/tests/test_scientific.py"]
+include = ["/src", "/tests", "/docs", "/examples", "/scripts", "/README.md", "/LICENSE", "/CHANGELOG.md", "/CONTRIBUTING.md", "/pyproject.toml"]
 
 [tool.hatch.build]
-exclude = ["**/__pycache__", "*.pyc", "*.log", ".env", ".env.*"]
-artifacts = ["src/times_colab_helpers/_profiles/**/.gitignore"]
+exclude = ["**/__pycache__", "*.pyc", "*.log", ".env", ".env.*", "/profiles", "/runs", "/dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["optional_cpu: opt-in real tiny-model CPU backend integration"]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 110
-extend-exclude = ["profiles", "src/times_colab_helpers/_profiles"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]

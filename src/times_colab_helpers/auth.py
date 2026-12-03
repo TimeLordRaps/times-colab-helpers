@@ -32,7 +32,7 @@ def huggingface_token(*, prompt: bool = False) -> str:
         except ImportError:
             token = None
     if not token and prompt:
-        token = getpass("Hugging Face token for the private model repository: ")
+        token = getpass("Hugging Face token: ")
     if not isinstance(token, str) or not token.strip():
         raise RuntimeError(
             "Set the HF_TOKEN Colab secret/environment variable or sign in to Hugging Face first."

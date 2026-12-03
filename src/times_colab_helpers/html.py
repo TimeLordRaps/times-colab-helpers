@@ -1,8 +1,7 @@
 """Complete-document extraction and explicit generation-budget helpers.
 
-The extraction contract is preserved from the MIT-licensed RL43D consumer
-harness (final-answer-extraction.v2). It separates a correctly terminated think
-block before identifying exactly one HTML envelope. This is not an HTML
+The extraction contract separates a correctly terminated think block before
+identifying exactly one HTML envelope. This is not an HTML
 conformance checker, browser execution result, or semantic quality judgment.
 """
 
@@ -14,7 +13,7 @@ from collections.abc import Mapping
 from html.parser import HTMLParser
 from typing import Any
 
-HTML_EXTRACTION_VERSION = "rl43d-final-answer-extraction.v2"
+HTML_EXTRACTION_VERSION = "times-html-extraction.v1"
 _THINK_LIKE = re.compile(r"<\s*/?\s*think(?=[^A-Za-z0-9_:-]|$)", re.IGNORECASE)
 
 

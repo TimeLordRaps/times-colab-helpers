@@ -1,367 +1,167 @@
-"""Orchestration tests using real CLI parsers and explicit execution fixtures.
+"""Actual filesystem recovery, dependency identity, and workflow-lock contracts."""
 
-These do not claim dependency installation, GPU execution or Hub publication.
-They establish that the coordinator reaches the producer's actual interfaces,
-retains exact inputs and writes honest failure/cancellation/component status.
-"""
-
-from __future__ import annotations
-
-import io
+import hashlib
 import json
-import os
-import subprocess
-import sys
-import tempfile
-import unittest
-from contextlib import redirect_stdout
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
+from threading import Event
+from unittest import mock
 
-from profile_fixtures import fixture_profile
+import pytest
 
-from times_colab_helpers.runtime import CommandResult
 from times_colab_helpers.workflow import ColabWorkflow
 
-PARSER_PROBE = """
-import argparse,json,runpy,sys
-request=json.load(sys.stdin)
-original=argparse.ArgumentParser.parse_args
-def capture(self,args=None,namespace=None):
-    result=original(self,args,namespace)
-    print(json.dumps(vars(result)))
-    raise SystemExit(0)
-argparse.ArgumentParser.parse_args=capture
-sys.argv=[request['target'],*request['arguments']]
-if request['kind']=='module':runpy.run_module(request['target'],run_name='__main__')
-else:runpy.run_path(request['target'],run_name='__main__')
-"""
+
+def artifact_valid(result):
+    path = Path(result["path"])
+    return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == result["sha256"]
 
 
-class FixtureExecutor:
-    """Produce tiny, explicitly fixture-only component receipts after CLI parsing."""
+def test_plan_has_no_writes_or_actions(tmp_path):
+    root = tmp_path / "not-created"
+    action = mock.Mock(return_value={})
+    workflow = ColabWorkflow(root).add("prepare", action, revision="fixture-v1")
+    assert workflow.plan() == [{"name": "prepare", "revision": "fixture-v1", "resumable": False}]
+    action.assert_not_called()
+    assert not root.exists()
 
-    def __init__(self, workflow, *, terminal=None, fail_phase=None, failure=None, train_status="completed"):
-        self.workflow = workflow
-        self.terminal = terminal
-        self.fail_phase = fail_phase
-        self.failure = failure or RuntimeError("fixture component failure")
-        self.train_status = train_status
-        self.calls = []
-        self.parsed = {}
 
-    @staticmethod
-    def write(path, value):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(value))
+def test_resume_rechecks_real_artifact_bytes(tmp_path):
+    calls = []
 
-    @staticmethod
-    def python(folder):
-        path = folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-        return path
+    def action(context):
+        calls.append(1)
+        path = context.work_dir / "artifact.txt"
+        path.write_text("verified synthetic output")
+        return {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
-    def __call__(self, command, **kwargs):
-        argv = list(map(os.fspath, command))
-        phase = Path(kwargs["log_path"]).stem
-        self.calls.append((phase, argv, kwargs))
-        if argv[1] == "-m":
-            kind, target, arguments = "module", argv[2], argv[3:]
-        else:
-            kind, target, arguments = "script", argv[1], argv[2:]
-        probe = subprocess.run(
-            [sys.executable, "-c", PARSER_PROBE],
-            input=json.dumps({"kind": kind, "target": target, "arguments": arguments}),
-            text=True,
-            capture_output=True,
-            timeout=20,
-            cwd=kwargs["cwd"],
-            env={**os.environ, "PYTHONPATH": str(kwargs["cwd"])},
-        )
-        if probe.returncode:
-            raise AssertionError(f"Actual CLI rejected {phase}: {probe.stderr}")
-        args = self.parsed[phase] = json.loads(probe.stdout)
-        package = self.workflow.package_root
-        if target.endswith("setup_extensions.py"):
-            self.python(package / ".venv-release")
-            if args.get("export"):
-                self.python(package / ".venv-gguf-convert")
-            if args.get("native"):
-                self.python(package / ".venv-harness")
-        elif target.endswith("rlvr_setup.py"):
-            folder = Path(args["environment"])
-            interpreter = self.python(folder)
-            self.write(
-                folder / "rlvr_setup_receipt.json",
-                {
-                    "status": "ready",
-                    "python": str(interpreter),
-                    "fixture_only": True,
-                    "native_cuda_probe_performed": True,
-                    "runtime": {"vnu_jar": str(folder / "vnu.jar"), "acorn_module": str(folder / "acorn")},
-                },
-            )
-        elif target.endswith("publish_extensions"):
-            if args.get("download_native"):
-                Path(args["download_native"]).mkdir(parents=True, exist_ok=True)
-            elif not args.get("preflight_only"):
-                component = self.terminal or {"status": "implemented_not_run"}
-                if args.get("rlvr_report"):
-                    current = json.loads(Path(args["rlvr_report"]).read_text())
-                    component = {
-                        "status": current["status"],
-                        "report_path": "experiments/fixture/report.json",
-                    }
-                self.write(
-                    self.workflow.publication_dir / "extensions_release_receipt.json",
-                    {
-                        "verified": True,
-                        "private": True,
-                        "fixture_only": True,
-                        "url": "https://example.invalid/fixture-private-model",
-                        "components": {"rlvr_rsi": component},
-                    },
-                )
-        elif target.endswith("rlvr_prepare"):
-            Path(args["destination"]).mkdir(parents=True, exist_ok=True)
-        elif target.endswith("rlvr_train"):
-            runtime = json.loads(Path(args["config"]).read_text())
-            expected = self.workflow.rl_environment
-            if runtime["verification"]["vnu_jar"] != str(expected / "vnu.jar"):
-                raise AssertionError("Actual resolved Nu validator path was not forwarded.")
-            if runtime["verification"]["acorn_module"] != str(expected / "acorn"):
-                raise AssertionError("Actual resolved Acorn module path was not forwarded.")
-            if args["drive_root"] != str(self.workflow.drive_root):
-                raise AssertionError("Recovery state was routed away from selected Drive root.")
-            self.write(
-                Path(args["report_dir"]) / "rlvr_report.json",
-                {
-                    "status": self.train_status,
-                    "fixture_only": True,
-                    "optimizer_steps": 0 if self.train_status == "no_learning" else 1,
-                },
-            )
-        elif target.endswith("gguf"):
-            self.write(
-                Path(args["output"]) / "gguf_manifest.json", {"status": "verified", "fixture_only": True}
-            )
-        elif target.endswith("benchmark_mirror"):
-            if not args.get("native_manifest") or not Path(args["native_manifest"]).is_file():
-                raise AssertionError("Mirror must receive the bundled native source manifest explicitly.")
-            self.write(
-                Path(args["output"]) / "benchmark_mirror_receipt.json",
-                {"status": "pending", "fixture_only": True},
-            )
-        if phase == self.fail_phase:
-            raise self.failure
-        return CommandResult(
-            tuple(argv), 0, 0.0, "fixture executor; no external operation", kwargs["log_path"]
+    workflow = ColabWorkflow(tmp_path / "run").add(
+        "produce", action, revision="fixture-v1", validate=artifact_valid
+    )
+    first = workflow.run_all()
+    assert first.completed and first.reused == ()
+    second = workflow.run_all()
+    assert second.reused == ("produce",) and len(calls) == 1
+    Path(first.results["produce"]["path"]).write_text("corrupt artifact")
+    third = workflow.run_all()
+    assert third.reused == () and len(calls) == 2
+    assert artifact_valid(third.results["produce"])
+
+
+def test_no_validator_means_no_automatic_reuse(tmp_path):
+    action = mock.Mock(return_value={"value": 3})
+    workflow = ColabWorkflow(tmp_path / "run").add("step", action, revision="v1")
+    workflow.run_all()
+    assert workflow.run_all().reused == ()
+    assert action.call_count == 2
+
+
+def test_tampered_cached_result_is_recomputed(tmp_path):
+    action = mock.Mock(return_value={"value": 3})
+    root = tmp_path / "run"
+    workflow = ColabWorkflow(root).add("step", action, revision="v1", validate=lambda result: True)
+    workflow.run_all()
+    record = root / "steps/step.json"
+    altered = json.loads(record.read_text())
+    altered["result"]["value"] = 900
+    record.write_text(json.dumps(altered))
+    result = workflow.run_all()
+    assert result.results["step"]["value"] == 3
+    assert action.call_count == 2
+
+
+def test_upstream_revision_and_result_invalidate_downstream(tmp_path):
+    downstream = mock.Mock(side_effect=lambda context: {"seen": context.previous["upstream"]["value"]})
+
+    def configured(revision, value):
+        return (
+            ColabWorkflow(tmp_path / "run")
+            .add("upstream", lambda _: {"value": value}, revision=revision, validate=lambda result: True)
+            .add("downstream", downstream, revision="v1", validate=lambda result: True)
         )
 
-
-class WorkflowOrchestration(unittest.TestCase):
-    def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-        profile, _ = fixture_profile(self.root)
-        self.workflow = ColabWorkflow(
-            self.root / "work",
-            drive_root=self.root / "drive",
-            profile=profile,
-            python=sys.executable,
-        )
-
-    def tearDown(self):
-        self.temporary.cleanup()
-
-    def latest_report(self):
-        paths = sorted((self.workflow.work_dir / "logs").glob("*/run_report.json"))
-        self.assertTrue(paths)
-        return json.loads(paths[-1].read_text())
-
-    def run_fixture(self, executor, **options):
-        with (
-            patch("times_colab_helpers.workflow.run_command", executor),
-            patch.object(self.workflow, "_drive_and_gpu") as hardware,
-            redirect_stdout(io.StringIO()),
-        ):
-            result = self.workflow.run_all(token="fixture-HF-token", **options)
-        return result, hardware
-
-    def test_construction_and_plan_do_not_create_work_or_resolve_credentials(self):
-        with (
-            patch("times_colab_helpers.workflow.huggingface_token", side_effect=AssertionError("auth")),
-            patch("times_colab_helpers.workflow.run_command", side_effect=AssertionError("process")),
-        ):
-            plan = self.workflow.plan()
-        self.assertFalse(self.workflow.work_dir.exists())
-        self.assertTrue(plan["actions"]["registered_rl_rsi"])
-        self.assertEqual(plan["model_weights_publication"], "not_invoked")
-
-    def test_actual_conversion_parser_accepts_setup_command(self):
-        executor = FixtureExecutor(self.workflow)
-        with patch("times_colab_helpers.workflow.run_command", executor), redirect_stdout(io.StringIO()):
-            interpreter = self.workflow.setup("conversion")
-        self.assertTrue(interpreter.is_file())
-        self.assertTrue(executor.parsed["conversion_setup"]["export"])
-        self.assertEqual(self.latest_report()["status"], "completed")
-
-    def test_registered_run_routes_resolved_validators_and_drive_then_publishes_report(self):
-        executor = FixtureExecutor(self.workflow)
-        result, hardware = self.run_fixture(executor)
-        self.assertTrue(result.completed)
-        hardware.assert_called_once()
-        phases = [item[0] for item in executor.calls]
-        self.assertEqual(
-            phases,
-            [
-                "operator_setup",
-                "private_source_access",
-                "publish_sources",
-                "rl_runtime_setup",
-                "prepare_native_checkpoint",
-                "prepare_frozen_base",
-                "rlvr_rsi_experiment",
-                "publish_rlvr_report",
-            ],
-        )
-        self.assertEqual(result.report["rlvr_rsi"]["status"], "completed")
-        self.assertNotIn("fixture-HF-token", result.report_path.read_text())
-        self.assertEqual(self.workflow._environment, {})
-        self.assertIsNone(self.workflow._report)
-
-    def test_exact_terminal_report_reuse_skips_gpu_setup_and_downloads(self):
-        executor = FixtureExecutor(
-            self.workflow,
-            terminal={
-                "status": "no_learning",
-                "report_path": "experiments/exact/report.json",
-                "experiment_id": "fixture-exact-id",
-            },
-        )
-        result, hardware = self.run_fixture(executor)
-        hardware.assert_not_called()
-        self.assertEqual(
-            [item[0] for item in executor.calls],
-            ["operator_setup", "private_source_access", "publish_sources"],
-        )
-        self.assertTrue(result.report["rlvr_rsi"]["terminal_run_reused"])
-        self.assertFalse(result.report["rlvr_rsi"]["gpu_work_started_this_invocation"])
-
-    def test_no_learning_is_preserved_as_a_distinct_normal_terminal_outcome(self):
-        executor = FixtureExecutor(self.workflow, train_status="no_learning")
-        result, _ = self.run_fixture(executor)
-        self.assertTrue(result.completed)
-        self.assertEqual(result.report["rlvr_rsi"]["status"], "no_learning")
-        self.assertEqual(result.report["rlvr_rsi"]["optimizer_steps"], 0)
-
-    def test_training_failure_retains_partial_report_and_original_exception(self):
-        executor = FixtureExecutor(self.workflow, fail_phase="rlvr_rsi_experiment", train_status="failed")
-        with self.assertRaisesRegex(RuntimeError, "fixture component failure"):
-            self.run_fixture(executor)
-        result = self.latest_report()
-        self.assertEqual(result["status"], "failed")
-        self.assertEqual(result["rlvr_rsi"]["status"], "failed")
-        self.assertEqual(result["phases"]["publish_rlvr_report"]["status"], "completed")
-        self.assertIsNone(self.workflow._report)
-
-    def test_cancellation_retains_report_without_starting_a_final_upload(self):
-        executor = FixtureExecutor(
-            self.workflow,
-            fail_phase="rlvr_rsi_experiment",
-            failure=KeyboardInterrupt(),
-            train_status="failed",
-        )
-        with self.assertRaises(KeyboardInterrupt):
-            self.run_fixture(executor)
-        result = self.latest_report()
-        self.assertEqual(result["status"], "cancelled")
-        self.assertNotIn("publish_rlvr_report", result["phases"])
-        self.assertEqual(self.workflow._environment, {})
-
-    def test_failed_authentication_marks_the_run_failed_and_clears_state(self):
-        with (
-            patch("times_colab_helpers.workflow.huggingface_token", side_effect=RuntimeError("auth failed")),
-            self.assertRaisesRegex(RuntimeError, "auth failed"),
-        ):
-            self.workflow.run_all()
-        self.assertEqual(self.latest_report()["status"], "failed")
-        self.assertIsNone(self.workflow._report)
-        self.assertEqual(self.workflow._environment, {})
-
-    def test_cancelled_authentication_records_cancelled(self):
-        with (
-            patch("times_colab_helpers.workflow.huggingface_token", side_effect=KeyboardInterrupt()),
-            self.assertRaises(KeyboardInterrupt),
-        ):
-            self.workflow.run_all()
-        self.assertEqual(self.latest_report()["status"], "cancelled")
-        self.assertIsNone(self.workflow._report)
-
-    def test_standalone_setup_cancellation_is_not_mislabeled_failed(self):
-        executor = FixtureExecutor(self.workflow, fail_phase="operator_setup", failure=KeyboardInterrupt())
-        with (
-            patch("times_colab_helpers.workflow.run_command", executor),
-            redirect_stdout(io.StringIO()),
-            self.assertRaises(KeyboardInterrupt),
-        ):
-            self.workflow.setup("operator")
-        self.assertEqual(self.latest_report()["status"], "cancelled")
-        self.assertIsNone(self.workflow._report)
-
-    def test_disabled_publication_never_invokes_write_or_preflight_operations(self):
-        executor = FixtureExecutor(self.workflow)
-        result, _ = self.run_fixture(executor, publish=False)
-        phases = [item[0] for item in executor.calls]
-        self.assertNotIn("publish_sources", phases)
-        self.assertNotIn("private_source_access", phases)
-        self.assertNotIn("publish_rlvr_report", phases)
-        self.assertIn("prepare_native_checkpoint", phases)
-        self.assertTrue(result.completed)
-
-    def test_optional_gguf_and_drive_mirror_use_real_flags_and_explicit_manifest(self):
-        executor = FixtureExecutor(self.workflow)
-        auth = SimpleNamespace(authenticate_user=lambda: None)
-        colab = SimpleNamespace(auth=auth)
-        with patch.dict(sys.modules, {"google.colab": colab}):
-            result, _ = self.run_fixture(
-                executor, rl=False, gguf=True, mirror_benchmarks=True, campaign_folder_id="explicit-folder"
-            )
-        self.assertTrue(result.completed)
-        self.assertTrue(executor.parsed["conversion_setup"]["export"])
-        mirror = next(item for item in executor.calls if item[0] == "original_benchmark_mirror")
-        self.assertEqual(mirror[2]["env"]["RL43D_CAMPAIGN_DRIVE_FOLDER_ID"], "explicit-folder")
-        self.assertIn("--native-manifest", mirror[1])
-
-    def test_repeated_runs_keep_separate_reports_and_reuse_workspace_sources(self):
-        executor = FixtureExecutor(self.workflow)
-        first, _ = self.run_fixture(executor, rl=False, publish=False)
-        source = self.workflow.package_root / "harness/contracts.py"
-        timestamp = source.stat().st_mtime_ns
-        second, _ = self.run_fixture(executor, rl=False, publish=False)
-        self.assertNotEqual(first.report_path, second.report_path)
-        self.assertTrue(first.report_path.is_file())
-        self.assertEqual(source.stat().st_mtime_ns, timestamp)
-        self.assertEqual(first.report["status"], "completed")
-
-    def test_mcp_and_scene_factories_use_native_weights_and_available_rl_interpreter(self):
-        self.workflow.prepare()
-        interpreter = FixtureExecutor.python(self.workflow.rl_environment)
-        agent = self.workflow.agent()
-        self.assertEqual(agent.model_dir, self.workflow.native_dir)
-        self.assertEqual(agent.executable(), str(interpreter))
-        server = self.workflow.mcp()
-        self.assertEqual(server.options["model_dir"], str(self.workflow.native_dir))
-        self.assertEqual(server.options["worker_python"], str(interpreter))
-        config = server.client_config()["mcpServers"]["scene-agent"]
-        self.assertEqual(
-            config["env"]["PLAYWRIGHT_BROWSERS_PATH"], str(self.workflow.rl_environment / "browser")
-        )
-        experiment = self.workflow.rl_experiment()
-        self.assertEqual(experiment.executable(), str(interpreter))
+    assert configured("v1", 1).run_all().results["downstream"]["seen"] == 1
+    assert configured("v1", 1).run_all().reused == ("upstream", "downstream")
+    assert configured("v2", 1).run_all().reused == ()
+    assert configured("v3", 2).run_all().results["downstream"]["seen"] == 2
+    assert downstream.call_count == 3
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_downstream_cannot_mutate_recorded_upstream_result(tmp_path):
+    def mutate(context):
+        context.previous["upstream"]["nested"]["value"] = 7
+        return {"observed_local_copy": 7}
+
+    workflow = (
+        ColabWorkflow(tmp_path / "run")
+        .add("upstream", lambda _: {"nested": {"value": 1}}, revision="v1")
+        .add("downstream", mutate, revision="v1")
+    )
+    result = workflow.run_all()
+    assert result.results["upstream"] == {"nested": {"value": 1}}
+    stored = json.loads((tmp_path / "run/steps/upstream.json").read_text())
+    assert stored["result"] == result.results["upstream"]
+
+
+@pytest.mark.parametrize("exception,expected", [(RuntimeError, "failed"), (KeyboardInterrupt, "cancelled")])
+def test_failure_and_cancellation_are_recorded_without_exception_content(tmp_path, exception, expected):
+    secret = "synthetic-error-content-that-must-not-be-persisted"
+
+    def fail(_):
+        raise exception(secret)
+
+    next_action = mock.Mock(return_value={})
+    root = tmp_path / "run"
+    workflow = (
+        ColabWorkflow(root)
+        .add("before", lambda _: {"ok": True}, revision="v1")
+        .add("failure", fail, revision="v1")
+        .add("after", next_action, revision="v1")
+    )
+    with pytest.raises(exception):
+        workflow.run_all()
+    report_text = (root / "workflow_report.json").read_text()
+    report = json.loads(report_text)
+    assert report["status"] == expected
+    assert report["steps"]["failure"]["status"] == expected
+    assert secret not in report_text
+    assert not (root / "steps/failure.json").exists()
+    next_action.assert_not_called()
+
+
+def test_real_write_lock_prevents_overlapping_workflow(tmp_path):
+    entered, release = Event(), Event()
+
+    def action(_):
+        entered.set()
+        assert release.wait(5)
+        return {"finished": True}
+
+    root = tmp_path / "run"
+    first = ColabWorkflow(root).add("step", action, revision="v1")
+    second = ColabWorkflow(root).add("step", lambda _: {}, revision="v1")
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(first.run_all)
+        try:
+            assert entered.wait(5)
+            with pytest.raises(RuntimeError, match="Another workflow"):
+                second.run_all()
+        finally:
+            release.set()
+        assert future.result(timeout=5).completed
+
+
+def test_truthy_non_boolean_validator_does_not_certify_success(tmp_path):
+    workflow = ColabWorkflow(tmp_path / "run").add(
+        "step", lambda _: {"value": 1}, revision="v1", validate=lambda _: 1
+    )
+    with pytest.raises(RuntimeError, match="validator"):
+        workflow.run_all()
+    assert json.loads((tmp_path / "run/workflow_report.json").read_text())["status"] == "failed"
+
+
+def test_non_finite_result_cannot_be_marked_complete(tmp_path):
+    workflow = ColabWorkflow(tmp_path / "run").add("step", lambda _: {"score": float("nan")}, revision="v1")
+    with pytest.raises(ValueError):
+        workflow.run_all()
+    assert not (tmp_path / "run/steps/step.json").exists()

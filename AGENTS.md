@@ -1,26 +1,9 @@
-# Development instructions
+# Public library development
 
-This repository develops `times-colab-helpers`, imported as `times_colab_helpers`.
-The package import must remain lightweight and free of external side effects.
-Use explicit API/CLI actions for installation, authentication, mounting, model
-execution, training, publication and cleanup.
+Develop a general-purpose Python library for model training, dataset judging and ranking, reinforcement learning, recursive improvement orchestration, and recoverable Colab workflows. No model, account, repository, dataset or experiment is selected implicitly.
 
-The owner explicitly requested this GitHub/package extraction on 2026-12-02.
-Older profile instructions about avoiding a GitHub bootstrap apply to their
-historical delivery, not to development of this requested library. Consumer
-model releases must still include their complete runnable harness in the same
-Hugging Face repository. Keep the model private and full checkpoints on Drive.
+Keep imports lightweight and free of installation, network, authentication, model execution, training, mounting, or publication side effects. Heavy backends are optional and imported only by explicit execution. Credentials must come from caller-managed environment or a secret provider and must not appear in persisted configuration, diagnostics, or public examples.
 
-`src/times_colab_helpers/_profiles` contains readable backend source and exact
-byte manifests. Do not reformat these sources. Changes require an explicit
-amendment, updated inventories and tests of scientific identity consequences.
-`profiles/` contains private historical replay material. Never include it in
-wheel/sdist artifacts or change repository visibility as part of routine work.
+Do not copy private profiles, Drive IDs, owner model/checkpoint references, campaign metadata, notebooks with private destinations, or existing Git history into this public source tree. No opaque encoded source payloads. Preserve third-party licenses for reused code.
 
-Never claim fixture tests are live model inference, GPU training, remote
-publication, completed benchmarks or independent Drive durability verification.
-Keep unknown judgments and incomplete runs distinct from success.
-
-Run the test suite, lint, build both artifacts, inspect distribution contents,
-and test installation from the wheel before delivering packaging changes.
-Do not start paid training merely to test package refactoring.
+Tests must distinguish mocked backend contracts, real CPU execution, and live GPU/model evidence. Do not run paid model training for packaging validation. Never change repository visibility or publish to PyPI without checking the exact public artifacts and publication scope. The user authorized a public general-purpose library; private model and experiment data remain private.

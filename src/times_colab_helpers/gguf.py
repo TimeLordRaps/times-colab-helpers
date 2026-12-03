@@ -1,122 +1,115 @@
-"""Export or run GGUF derivatives using the profile's exact converter contract."""
+"""Explicit adapters for caller-installed llama.cpp conversion and serving tools."""
 
 from __future__ import annotations
 
 import os
-from typing import Mapping
+import re
+import sys
+from pathlib import Path
 
-from ._commands import (
-    ProfileCommand,
-    RunResult,
-    absolute,
-    choice,
-    option,
-    positive_integer,
-    positive_seconds,
-    prompt_arguments,
-)
+from ._commands import absolute, positive_integer
+from .runtime import CommandResult, run_command
 
 
-class GGUFModel(ProfileCommand):
-    """GGUF conversion and canonical-token-ID inference.
+class GGUFModel:
+    """Work with supplied paths; no implicit model, repository, download or build."""
 
-    Export keeps source weights unchanged and checks the derivative's metadata,
-    tokenizer behavior and real CPU smoke result. It does not publish weights.
-    Inference does not silently lower context or accept truncated HTML.
-    """
+    def __init__(self, model_path: str | os.PathLike[str], *, llama_cpp_dir: str | os.PathLike[str]) -> None:
+        self.model_path = absolute(model_path)
+        self.llama_cpp_dir = absolute(llama_cpp_dir)
 
-    def __init__(
+    def _binary(self, name: str) -> Path:
+        suffix = ".exe" if os.name == "nt" else ""
+        for directory in (self.llama_cpp_dir / "build/bin", self.llama_cpp_dir / "bin", self.llama_cpp_dir):
+            path = directory / (name + suffix)
+            if path.is_file():
+                return path
+        raise FileNotFoundError(f"Install the llama.cpp {name} binary in the supplied tools directory")
+
+    def convert_hf(
         self,
-        package_root: str | os.PathLike[str],
+        source_dir: str | os.PathLike[str],
         *,
-        python: str | os.PathLike[str] | None = None,
-        tools_cache: str | os.PathLike[str] | None = None,
-        environment: Mapping[str, str | None] | None = None,
-    ) -> None:
-        super().__init__(package_root, python=python, environment=environment)
-        self.tools_cache = absolute(tools_cache) if tools_cache is not None else None
+        outtype: str = "f16",
+        python: str | os.PathLike[str] = sys.executable,
+        timeout: float | None = None,
+    ) -> CommandResult:
+        source = absolute(source_dir)
+        converter = self.llama_cpp_dir / "convert_hf_to_gguf.py"
+        if not source.is_dir() or not converter.is_file():
+            raise FileNotFoundError("Source model directory and llama.cpp converter must exist")
+        if outtype not in {"f32", "f16", "bf16", "q8_0", "auto"}:
+            raise ValueError("Unsupported conversion type; use quantize for K-quant formats")
+        if self.model_path.exists():
+            raise FileExistsError("Conversion output already exists")
+        self.model_path.parent.mkdir(parents=True, exist_ok=True)
+        result = run_command(
+            [
+                os.fspath(python),
+                str(converter),
+                str(source),
+                "--outfile",
+                str(self.model_path),
+                "--outtype",
+                outtype,
+            ],
+            timeout=timeout,
+        )
+        if not self.model_path.is_file() or self.model_path.stat().st_size == 0:
+            raise RuntimeError("Converter exited without a model artifact")
+        return result
 
-    def export(
+    def quantize(
         self,
-        native_dir: str | os.PathLike[str],
-        output: str | os.PathLike[str],
+        destination: str | os.PathLike[str],
         *,
-        converter_python: str | os.PathLike[str] | None = None,
-        max_seconds: float = 14400,
-    ) -> RunResult:
-        """Build/reuse the profile's Q4_K_M model and matching vision projector.
+        quantization: str = "Q4_K_M",
+        timeout: float | None = None,
+    ) -> CommandResult:
+        output = absolute(destination)
+        if not self.model_path.is_file():
+            raise FileNotFoundError("Input GGUF model does not exist")
+        if not re.fullmatch(r"[A-Za-z0-9_]{2,24}", quantization):
+            raise ValueError("quantization must be a llama.cpp format name")
+        if output.exists():
+            raise FileExistsError("Quantization output already exists")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        result = run_command(
+            [str(self._binary("llama-quantize")), str(self.model_path), str(output), quantization],
+            timeout=timeout,
+        )
+        if not output.is_file() or output.stat().st_size == 0:
+            raise RuntimeError("Quantizer exited without a model artifact")
+        return result
 
-        The explicit conversion budget is independent of inference limits.
-        Existing complete matching artifacts are verified and reused.
-        """
-        positive_seconds(max_seconds, "max_seconds")
-        destination = absolute(output)
-        args = ["export", "--native-dir", str(absolute(native_dir)), "--output", str(destination)]
-        option(args, "tools_cache", self.tools_cache)
-        option(args, "converter_python", absolute(converter_python) if converter_python is not None else None)
-        option(args, "max_seconds", max_seconds)
-        self.invoke("release_tools.gguf", args, operation="gguf_export")
-        return self.result(destination, "gguf_manifest.json")
-
-    def _generate(
+    def server_command(
         self,
-        operation: str,
-        prompt: str | None,
         *,
-        manifest: str | os.PathLike[str],
-        tokenizer_dir: str | os.PathLike[str],
-        output: str | os.PathLike[str] | None = None,
-        prompt_file: str | os.PathLike[str] | None = None,
-        backend: str = "cpu",
-        threads: int = 2,
+        host: str = "127.0.0.1",
+        port: int = 8080,
         context_size: int | None = None,
-        max_new_tokens: int | None = None,
-        max_seconds: float | None = None,
-        seed: int = 3407,
-        thinking: bool = True,
-    ) -> RunResult:
-        choice(backend, ("cpu", "cuda", "vulkan"), "backend")
-        positive_integer(threads, "threads")
+        parallel: int | None = None,
+    ) -> list[str]:
+        """Return a command for explicit execution; omitted context uses server/model settings."""
+        if not self.model_path.is_file():
+            raise FileNotFoundError("GGUF model does not exist")
+        if not isinstance(host, str) or not host or host.startswith("-"):
+            raise ValueError("host must be a hostname or IP address")
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ValueError("port must be between 1 and 65535")
         positive_integer(context_size, "context_size")
-        positive_integer(max_new_tokens, "max_new_tokens")
-        positive_seconds(max_seconds, "max_seconds")
-        if type(seed) is not int or type(thinking) is not bool:
-            raise ValueError("seed must be integer and thinking must be boolean.")
-        destination = self.output_path(output, "gguf_" + operation)
-        args = [
-            operation,
-            "--manifest",
-            str(absolute(manifest)),
-            "--tokenizer-dir",
-            str(absolute(tokenizer_dir)),
-            "--output",
-            str(destination),
+        positive_integer(parallel, "parallel")
+        command = [
+            str(self._binary("llama-server")),
+            "-m",
+            str(self.model_path),
+            "--host",
+            host,
+            "--port",
+            str(port),
         ]
-        args += prompt_arguments(prompt, prompt_file)
-        for name, value in {
-            "backend": backend,
-            "threads": threads,
-            "context_size": context_size,
-            "max_new_tokens": max_new_tokens,
-            "max_seconds": max_seconds,
-            "seed": seed,
-            "tools_cache": self.tools_cache,
-        }.items():
-            option(args, name, value)
-        if not thinking:
-            args.append("--no-thinking")
-        self.invoke("release_tools.gguf", args, operation="gguf_" + operation)
-        return self.result(destination)
-
-    def generate(self, prompt: str | None = None, **kwargs: object) -> RunResult:
-        """Generate with required ``manifest`` and exact native ``tokenizer_dir``.
-
-        Optional budgets ``context_size``, ``max_new_tokens`` and ``max_seconds``
-        default to None. Other options: ``output``, ``prompt_file``, ``backend``,
-        ``threads``, ``seed`` and ``thinking``.
-        """
-        return self._generate("generate", prompt, **kwargs)  # type: ignore[arg-type]
-
-    def run(self, prompt: str | None = None, **kwargs: object) -> RunResult:
-        """Generate and render the exact output; accepts ``generate`` options."""
-        return self._generate("run", prompt, **kwargs)  # type: ignore[arg-type]
+        if context_size is not None:
+            command += ["--ctx-size", str(context_size)]
+        if parallel is not None:
+            command += ["--parallel", str(parallel)]
+        return command

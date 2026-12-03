@@ -1,23 +1,35 @@
 # Contributing
 
-Install with `python -m pip install -e '.[dev]'`. Keep new public functions typed,
-documented and explicit about side effects. Use standard-library-only imports in
-the base package. Optional services and heavyweight model libraries belong at
-the operation boundary or in an isolated profile environment.
+Use Python 3.11 or later and an isolated development environment:
 
-Tests should verify meaningful behavior: installed package contents, actual
-process cleanup, file integrity, interrupted checkpoint transactions, argument
-compatibility with backend parsers and honest outcome reporting. Do not create
-fake training or benchmark evidence.
+```bash
+python -m venv .venv
+python -m pip install -e '.[dev]'
+python -m pytest
+ruff check src tests scripts examples
+ruff format --check src tests scripts examples
+python -m build
+python -m twine check dist/*
+python scripts/check_public.py . dist/*
+```
 
-Do not reformat files under `_profiles/` or the private `profiles/` snapshots.
-Their bytes are part of reproducibility contracts. A backend edit requires a
-separate amendment and updated inventories, with an explanation of effects on
-campaign and experiment identities.
+Activate the virtual environment using your platform's usual activation command
+before installing dependencies. Keep the base import free of third-party
+dependencies and external actions. Add backends through explicit optional
+imports; model execution and publication must remain explicit.
 
-Run pytest, Ruff, both distribution builds and distribution inspection before
-submitting a change. GPU tests are explicit opt-in experiments and are never
-part of ordinary package CI. Avoid downloading models to test imports.
+Use synthetic records in tests. Never commit credentials, real private datasets,
+generated run journals, model checkpoints, notebook outputs, or account-specific
+destinations. Source fixtures must stay readable. Tests with fake model responses
+establish orchestration behavior, not model or judge quality.
 
-Repository visibility and PyPI publishing are owner decisions. Private replay
-profiles and account settings must stay outside public distribution artifacts.
+Optional real CPU training checks use a tiny locally initialized model and a
+local tokenizer. They download no pretrained weights or datasets:
+
+```bash
+python -m pip install -e '.[dev,training,rl]'
+TIMES_COLAB_RUN_CPU_INTEGRATION=1 python -m pytest -m optional_cpu
+```
+
+On PowerShell, set `$env:TIMES_COLAB_RUN_CPU_INTEGRATION = '1'` before running
+pytest. GPU compatibility and real model evaluation require separate evidence.

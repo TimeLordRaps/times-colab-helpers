@@ -2,7 +2,6 @@ name: Package checks
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -21,20 +20,18 @@ jobs:
           - {os: windows-latest, python: '3.12'}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
-      - if: runner.os == 'Linux'
-        run: python -m pytest --junitxml=test-results.xml
-      - if: runner.os == 'Windows'
-        run: python -m pytest tests/test_artifacts.py tests/test_storage.py tests/test_runtime.py tests/test_public_apis.py tests/test_profiles.py --junitxml=test-results.xml
-      - run: ruff check src tests scripts
-      - run: ruff format --check src tests scripts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - run: python -m pytest --junitxml=test-results.xml
+      - run: ruff check src tests scripts examples
+      - run: ruff format --check src tests scripts examples
+      - run: python scripts/check_public.py .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: tests-${{ matrix.os }}-${{ matrix.python }}
@@ -43,25 +40,52 @@ jobs:
   distribution:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
       - run: python -m pip install build twine
       - run: python -m build
       - run: python -m twine check dist/*
-      - run: python scripts/check_distribution.py dist/*
-      - name: Install and verify wheel in a fresh environment
+      - run: python scripts/check_public.py . dist/*
+      - name: Verify a fresh base installation
         run: |
           python -m venv /tmp/times-wheel-check
           /tmp/times-wheel-check/bin/python -m pip install --no-deps dist/*.whl
           cd /tmp
-          /tmp/times-wheel-check/bin/python -c "from times_colab_helpers import Profile; p=Profile.bundled(); p.verify(); print(p.describe())"
-          /tmp/times-wheel-check/bin/times-colab plan --no-rl --no-publish
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+          /tmp/times-wheel-check/bin/python -c "import times_colab_helpers,sys; from times_colab_helpers import ChatClient,DatasetJudge,SFTTraining,GRPOTraining,RSIExperiment; assert not any(name in sys.modules for name in ['torch','transformers','trl','datasets','mcp']); print(times_colab_helpers.__version__)"
+          /tmp/times-wheel-check/bin/times-colab --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: python-distributions
           path: dist/
 
+  tiny-cpu-training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TIMES_COLAB_RUN_CPU_INTEGRATION: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_DATASETS_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install CPU backend dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.7"
+          python -m pip install -e ".[dev,training,rl]"
+      - name: Train only tiny locally initialized test models
+        run: python -m pytest -m optional_cpu --junitxml=cpu-results.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: tiny-cpu-training
+          path: cpu-results.xml

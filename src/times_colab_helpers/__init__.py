@@ -1,7 +1,7 @@
-"""Reusable, explicit helpers for reproducible Colab workflows.
+"""General-purpose, explicit helpers for model development and Colab experiments.
 
-The base import uses only the Python standard library. Installation and import
-do not authenticate, mount Drive, inspect GPUs, start training, or upload files.
+Importing the library never authenticates, downloads, installs, starts a model,
+mounts storage, trains, or publishes. Every model and dataset is caller-supplied.
 """
 
 from __future__ import annotations
@@ -9,27 +9,59 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 _EXPORTS = {
     "ColabWorkflow": ("workflow", "ColabWorkflow"),
+    "Workflow": ("workflow", "Workflow"),
     "WorkflowResult": ("workflow", "WorkflowResult"),
-    "Profile": ("profiles", "Profile"),
+    "StepContext": ("workflow", "StepContext"),
     "Environment": ("environments", "Environment"),
-    "RunResult": ("_commands", "RunResult"),
-    "available_profiles": ("profiles", "available_profiles"),
+    "DriveCheckpointStore": ("storage", "DriveCheckpointStore"),
+    "mount_google_drive": ("storage", "mount_google_drive"),
+    "storage_capacity": ("storage", "storage_capacity"),
+    "run_command": ("runtime", "run_command"),
+    "hardware_info": ("runtime", "hardware_info"),
+    "hash_file": ("artifacts", "hash_file"),
+    "verify_manifest": ("artifacts", "verify_manifest"),
+    "read_jsonl": ("datasets", "read_jsonl"),
+    "write_jsonl": ("datasets", "write_jsonl"),
+    "dataset_fingerprint": ("datasets", "dataset_fingerprint"),
+    "split_dataset": ("datasets", "split_dataset"),
+    "ModelClient": ("clients", "ModelClient"),
+    "ChatClient": ("clients", "ChatClient"),
+    "FunctionClient": ("clients", "FunctionClient"),
+    "Criterion": ("judging", "Criterion"),
+    "Rubric": ("judging", "Rubric"),
+    "LMJudge": ("judging", "LMJudge"),
+    "DatasetJudge": ("judging", "DatasetJudge"),
+    "Judgment": ("judging", "Judgment"),
+    "PairwiseJudgment": ("judging", "PairwiseJudgment"),
+    "rank_results": ("judging", "rank_results"),
+    "top_k": ("judging", "top_k"),
+    "Benchmark": ("benchmarks", "Benchmark"),
+    "BenchmarkResult": ("benchmarks", "BenchmarkResult"),
+    "TrainingConfig": ("training", "TrainingConfig"),
+    "LoRAConfig": ("training", "LoRAConfig"),
+    "SFTTraining": ("training", "SFTTraining"),
+    "TrainingResult": ("training", "TrainingResult"),
+    "RLConfig": ("rl", "RLConfig"),
+    "GRPOTraining": ("rl", "GRPOTraining"),
+    "RewardResult": ("rewards", "RewardResult"),
+    "WeightedReward": ("rewards", "WeightedReward"),
+    "LengthPenalty": ("rewards", "LengthPenalty"),
+    "verifier_reward": ("rewards", "verifier_reward"),
+    "RSIConfig": ("rsi", "RSIConfig"),
+    "Evaluation": ("rsi", "Evaluation"),
+    "Candidate": ("rsi", "Candidate"),
+    "RSIExperiment": ("rsi", "RSIExperiment"),
+    "IterationContext": ("rsi", "IterationContext"),
+    "RSIResult": ("rsi", "RSIResult"),
+    "Profile": ("profiles", "Profile"),
+    "ScientificWorkflow": ("scientific", "ScientificWorkflow"),
     "SceneAgent": ("scenes", "SceneAgent"),
     "MCPServer": ("mcp", "MCPServer"),
     "GGUFModel": ("gguf", "GGUFModel"),
-    "Benchmark": ("benchmarks", "Benchmark"),
-    "RLExperiment": ("rlvr", "RLExperiment"),
-    "ScientificWorkflow": ("scientific", "ScientificWorkflow"),
-    "DriveCheckpointStore": ("storage", "DriveCheckpointStore"),
-    "mount_google_drive": ("storage", "mount_google_drive"),
-    "hardware_info": ("runtime", "hardware_info"),
-    "run_command": ("runtime", "run_command"),
-    "hash_file": ("artifacts", "hash_file"),
-    "verify_manifest": ("artifacts", "verify_manifest"),
     "extract_complete_html": ("html", "extract_complete_html"),
 }
 __all__ = ["__version__", *_EXPORTS]
