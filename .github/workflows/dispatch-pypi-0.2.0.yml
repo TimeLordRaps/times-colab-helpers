@@ -1,0 +1,46 @@
+name: Dispatch reviewed PyPI 0.2.0 release
+
+on:
+  push:
+    branches:
+      - release/dispatch-pypi-v0.2.0
+    paths:
+      - .github/workflows/dispatch-pypi-0.2.0.yml
+
+permissions: {}
+
+concurrency:
+  group: dispatch-pypi-v0.2.0
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/dispatch-pypi-v0.2.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Verify the reviewed tag and dispatch its unchanged publisher once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_RELEASE_SHA: f240bbda603cdb9033bf2b2228c1f46c0614ca2f
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/v0.2.0" --jq '.object.sha')"
+          if [ "$tag_sha" != "$EXPECTED_RELEASE_SHA" ]; then
+            echo 'The v0.2.0 tag differs from the reviewed commit; refusing to dispatch.' >&2
+            exit 1
+          fi
+          run_count="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/runs" \
+            -f event=workflow_dispatch -f head_sha="$EXPECTED_RELEASE_SHA" -f per_page=100 \
+            --jq '[.workflow_runs[] | select(.path | startswith(".github/workflows/publish.yml"))] | length')"
+          if [ "$run_count" != '0' ]; then
+            echo 'A publisher run already exists for this reviewed commit; no duplicate was requested.'
+            exit 0
+          fi
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref v0.2.0 \
+            -f version=0.2.0 -f publish=true
+          echo 'Requested the unchanged v0.2.0 publisher. Publication succeeds only when that run passes.'
