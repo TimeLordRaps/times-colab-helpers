@@ -7,7 +7,12 @@ select a model or make its judgments reliable by itself.
 
 ```python
 from times_colab_helpers import (
-    ChatClient, Criterion, Rubric, LMJudge, DatasetJudge, top_k,
+    ChatClient,
+    Criterion,
+    Rubric,
+    LMJudge,
+    DatasetJudge,
+    top_k,
 )
 
 client = ChatClient(
@@ -97,13 +102,15 @@ Use an image-capable model and set `image_field` explicitly:
 
 ```python
 visual_judge = LMJudge(client, rubric, image_field="render_urls")
-observation = visual_judge.judge({
-    "id": "scene-1",
-    "prompt": "Show a red cube beside a blue sphere.",
-    "required_objects": ["red cube", "blue sphere"],
-    "render_urls": ["https://your-image-host.example/render-1.png"],
-    "render_revision": "sha256-or-other-immutable-content-version",
-})
+observation = visual_judge.judge(
+    {
+        "id": "scene-1",
+        "prompt": "Show a red cube beside a blue sphere.",
+        "required_objects": ["red cube", "blue sphere"],
+        "render_urls": ["https://your-image-host.example/render-1.png"],
+        "render_revision": "sha256-or-other-immutable-content-version",
+    }
+)
 ```
 
 The request contains the record text followed by actual `image_url` content

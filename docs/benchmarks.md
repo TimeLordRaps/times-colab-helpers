@@ -6,38 +6,54 @@ not select or download models and adds no generation token limit.
 
 ```python
 from times_colab_helpers import (
-    Benchmark, ChatClient, Criterion, LMJudge, Rubric,
+    Benchmark,
+    ChatClient,
+    Criterion,
+    LMJudge,
+    Rubric,
 )
 
 base = ChatClient(
     endpoint="http://localhost:8080/v1/chat/completions",
-    model="your-base-model", revision="your-base-revision",
-    generation={"temperature": 0}, timeout=600,
+    model="your-base-model",
+    revision="your-base-revision",
+    generation={"temperature": 0},
+    timeout=600,
 )
 trained = ChatClient(
     endpoint="http://localhost:8081/v1/chat/completions",
-    model="your-trained-model", revision="your-trained-revision",
-    generation={"temperature": 0}, timeout=600,
+    model="your-trained-model",
+    revision="your-trained-revision",
+    generation={"temperature": 0},
+    timeout=600,
 )
 judge_client = ChatClient(
     endpoint="http://localhost:8082/v1/chat/completions",
-    model="your-judge-model", revision="your-frozen-judge-revision",
-    generation={"temperature": 0}, timeout=600,
+    model="your-judge-model",
+    revision="your-frozen-judge-revision",
+    generation={"temperature": 0},
+    timeout=600,
 )
-judge = LMJudge(judge_client, Rubric(
-    criteria=(
-        Criterion("correctness", "Check the response against the prompt and reference.", maximum=5),
-        Criterion("completeness", "Check that every requested item is addressed.", maximum=5),
+judge = LMJudge(
+    judge_client,
+    Rubric(
+        criteria=(
+            Criterion("correctness", "Check the response against the prompt and reference.", maximum=5),
+            Criterion("completeness", "Check that every requested item is addressed.", maximum=5),
+        ),
+        revision="comparison-rubric-1",
     ),
-    revision="comparison-rubric-1",
-))
+)
 
 comparison = Benchmark({"base": base, "trained": trained}, judge, workers=4)
 result = comparison.run(
     [
         {"id": "example-1", "prompt": "What is 2 + 2?", "reference": "4"},
-        {"id": "example-2", "prompt": "Name two primary colors of light.",
-         "reference": "Any two of red, green and blue."},
+        {
+            "id": "example-2",
+            "prompt": "Name two primary colors of light.",
+            "reference": "Any two of red, green and blue.",
+        },
     ],
     output_dir="./experiment/base-comparison",
 )
@@ -103,9 +119,11 @@ def prepare_render(model_name, row, response):
     rendered = your_renderer(model_name, row["id"], response)
     return {"render_urls": rendered.urls, "render_revision": rendered.content_hash}
 
+
 visual_judge = LMJudge(judge_client, judge.rubric, image_field="render_urls")
 comparison = Benchmark(
-    {"base": base, "trained": trained}, visual_judge,
+    {"base": base, "trained": trained},
+    visual_judge,
     prepare_record=prepare_render,
     preparation_revision="your-renderer-and-verifier-version",
 )

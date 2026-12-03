@@ -264,6 +264,7 @@ def test_visual_judging_attaches_actual_image_blocks():
         ["ftp://example.invalid/image.png"],
         ["https://user:password@example.invalid/v1"],
     ],
+    ids=["empty", "not-a-list", "encoded-data", "local-file", "non-http", "embedded-credentials"],
 )
 def test_visual_judging_rejects_invalid_urls_without_calling_model(images):
     calls = []

@@ -39,7 +39,13 @@ backend, model and environment.
 
 ```python
 from times_colab_helpers import (
-    ChatClient, Criterion, Rubric, LMJudge, DatasetJudge, read_jsonl, top_k,
+    ChatClient,
+    Criterion,
+    Rubric,
+    LMJudge,
+    DatasetJudge,
+    read_jsonl,
+    top_k,
 )
 
 client = ChatClient(
@@ -57,7 +63,8 @@ rubric = Rubric(
 )
 rows = read_jsonl("dataset.jsonl")
 observations = DatasetJudge(LMJudge(client, rubric), workers=8).run(
-    rows, output_path="./experiment/judgments.jsonl",
+    rows,
+    output_path="./experiment/judgments.jsonl",
 )
 best = top_k(observations, 512, minimum_score=0.8)
 ```

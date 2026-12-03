@@ -52,9 +52,11 @@ generation limits and output location explicitly:
 ```python
 from times_colab_helpers import GRPOTraining, RLConfig, RewardResult
 
+
 def reward_batch(completions, **dataset_columns):
     # Replace with the actual domain verifier and/or configured judge.
     return [RewardResult("verified", float(bool(text.strip()))) for text in completions]
+
 
 config = RLConfig(
     model="YOUR_POLICY_ID_OR_LOCAL_DIRECTORY",

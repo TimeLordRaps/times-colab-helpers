@@ -36,7 +36,9 @@ from times_colab_helpers import DriveCheckpointStore, mount_google_drive
 
 mount_google_drive()  # Explicit Colab authorization/mount action.
 store = DriveCheckpointStore(
-    "/content/drive/MyDrive/my-experiment", run_id="run-001", keep=2,
+    "/content/drive/MyDrive/my-experiment",
+    run_id="run-001",
+    keep=2,
 )
 checkpoint = store.commit_directory("/content/completed-checkpoint", step=100)
 latest = store.latest()

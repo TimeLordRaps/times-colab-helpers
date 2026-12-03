@@ -127,6 +127,7 @@ def test_generation_config_is_snapshotted_and_identity_changes(endpoint):
         "https://example.invalid/?api_key=x",
         "file:///tmp/test",
     ],
+    ids=["embedded-credentials", "credential-query", "non-http"],
 )
 def test_credential_url_and_non_http_rejected(url):
     with pytest.raises(ValueError, match="Endpoint"):

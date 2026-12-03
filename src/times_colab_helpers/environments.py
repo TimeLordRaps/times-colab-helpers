@@ -313,6 +313,8 @@ class Environment:
         assert self.receipt is not None
         try:
             assert self.receipt_path is not None
+            if not self.host_python.is_file():
+                raise FileNotFoundError("The selected host Python interpreter does not exist")
             host_output = self.receipt_path.parent / "host.json"
             self._command("host-probe", [self.host_python, "-I", "-c", _HOST_PROBE, host_output], timeout=60)
             host = self._json(host_output)
