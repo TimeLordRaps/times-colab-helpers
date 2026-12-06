@@ -116,6 +116,9 @@ class ChunkedLogProb:
         try:
             with torch.no_grad():
                 got=self.for_batch(probes,differentiable=False)
+                singles=[self.for_batch([probe],differentiable=False)[0] for probe in probes]
+                print('[rlvr] parity batch-vs-single:', [
+                    float((a-b).abs().max()) for a,b in zip(got,singles)],flush=True)
                 for sample, observed in zip(probes,got):
                     values=sample['prompt_ids']+sample['completion_ids']
                     device=self.model.get_input_embeddings().weight.device
@@ -126,6 +129,7 @@ class ChunkedLogProb:
                     target=torch.tensor(sample['completion_ids'],device=device)
                     expected=logits.gather(-1,target[:,None]).squeeze(-1)-torch.logsumexp(logits,dim=-1)
                     errors.append(float((expected-observed).abs().max()))
+                    print('[rlvr] parity native-vs-single:',float((expected-singles[len(errors)-1]).abs().max()),flush=True)
             if max(errors)>tolerance or not all(math.isfinite(x) for x in errors):
                 raise RuntimeError('Chunked/batched native-forward parity failed: '+str(errors))
             return {'passed':True,'max_abs_error':max(errors),'tolerance':tolerance,
