@@ -28,6 +28,18 @@ class CapacityError(StorageError):
     """Observed filesystem free space cannot satisfy the requested write."""
 
 
+class AgreementError(ColabHelpersError):
+    """A judge did not agree closely enough with the reference labels."""
+
+
+class GPUBusyError(ColabHelpersError):
+    """No GPU with the requested free memory became available."""
+
+
+class VisibilityError(ColabHelpersError):
+    """A repository is more visible than the operation allows."""
+
+
 class CommandError(ColabHelpersError):
     """A command failed; ``result`` retains its sanitized diagnostic output."""
 
