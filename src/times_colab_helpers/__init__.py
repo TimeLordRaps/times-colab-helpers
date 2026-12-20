@@ -9,7 +9,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 _EXPORTS = {
     "ColabWorkflow": ("workflow", "ColabWorkflow"),
@@ -68,6 +68,26 @@ _EXPORTS = {
     "MCPServer": ("mcp", "MCPServer"),
     "GGUFModel": ("gguf", "GGUFModel"),
     "extract_complete_html": ("html", "extract_complete_html"),
+    "Interval": ("stats", "Interval"),
+    "wilson_interval": ("stats", "wilson_interval"),
+    "bootstrap_interval": ("stats", "bootstrap_interval"),
+    "difference_interval": ("stats", "difference_interval"),
+    "cohen_kappa": ("agreement", "cohen_kappa"),
+    "AgreementReport": ("agreement", "AgreementReport"),
+    "agreement_report": ("agreement", "agreement_report"),
+    "require_agreement": ("agreement", "require_agreement"),
+    "blind_label_sheet": ("agreement", "blind_label_sheet"),
+    "read_labels": ("agreement", "read_labels"),
+    "wait_for_gpu": ("session", "wait_for_gpu"),
+    "TimeBudget": ("session", "TimeBudget"),
+    "resumable_copy": ("transfer", "resumable_copy"),
+    "CopyReceipt": ("transfer", "CopyReceipt"),
+    "upload_private": ("hub", "upload_private"),
+    "remote_mismatches": ("hub", "remote_mismatches"),
+    "visibility_report": ("hub", "visibility_report"),
+    "find_private_details": ("hub", "find_private_details"),
+    "UploadReceipt": ("hub", "UploadReceipt"),
+    "Visibility": ("hub", "Visibility"),
 }
 __all__ = ["__version__", *_EXPORTS]
 

@@ -17,7 +17,7 @@ model, train, or publish anything.
 Install a built wheel, or install from a source checkout:
 
 ```bash
-python -m pip install ./times_colab_helpers-0.2.1-py3-none-any.whl
+python -m pip install ./times_colab_helpers-0.3.0-py3-none-any.whl
 # Development checkout:
 python -m pip install -e '.[dev]'
 ```
@@ -127,6 +127,11 @@ recursive improvement experiments; improvement remains an empirical result.
 | Generate verified HTML through any model client | `SceneAgent` |
 | Expose successful HTML as an MCP text result | `MCPServer` |
 | Convert, quantize and prepare a llama.cpp server command | `GGUFModel` |
+| Put intervals on rates and differences | `wilson_interval`, `bootstrap_interval` |
+| Check a judge against human or reference labels | `agreement_report`, `require_agreement` |
+| Wait for a free GPU and cap hours across sessions | `wait_for_gpu`, `TimeBudget` |
+| Copy large files off a mount that fails partway | `resumable_copy` |
+| Upload privately, verify hashes, audit visibility | `upload_private`, `visibility_report` |
 
 Full checkpoints can stay in a local directory or mounted Google Drive. The
 checkpoint store copies, hashes and reads back a complete checkpoint before
@@ -142,6 +147,7 @@ For VM-loss recovery with no remote rename or pruning, use the opt-in
 - [Supervised training](docs/training.md)
 - [RL and bounded RSI](docs/rl-rsi.md)
 - [Model comparisons](docs/benchmarks.md)
+- [Intervals, judge checks, GPU sharing and private uploads](docs/evaluation-and-sessions.md)
 - [Workflow, storage and integrations](docs/workflows.md)
 - [Offline quickstart](examples/offline_quickstart.py)
 - [Testing and contribution](CONTRIBUTING.md)

@@ -19,7 +19,7 @@ def test_all_exports_remain_dependency_light():
         "print(t.__version__)"
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    assert result.stdout.strip() == "0.2.1"
+    assert result.stdout.strip() == "0.3.0"
 
 
 def test_external_profile_materializes_and_reuses(tmp_path):
@@ -75,4 +75,4 @@ def test_cli_version_without_hardware_or_auth():
         check=True,
         env={**os.environ},
     )
-    assert result.stdout.strip() == "0.2.1"
+    assert result.stdout.strip() == "0.3.0"

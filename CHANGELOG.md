@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- Add interval estimates: Wilson, seeded and clustered bootstrap, and bootstrap differences.
+- Add judge calibration: Cohen's kappa, per-class precision and recall, a fail-closed
+  agreement gate, and blind label sheets for human labels.
+- Add `wait_for_gpu` and a `TimeBudget` that persists across notebook sessions.
+- Add `resumable_copy` for mounts that fail partway through a file.
+- Add private-only Hugging Face upload with hash verification, a read-only visibility
+  report and a private-detail scan. Nothing in the library makes a repository public.
+- Base installation remains dependency-free.
+
 ## 0.2.1
 
 - Add an opt-in, bounded POSIX training journal with caller-owned checkpoint state.
