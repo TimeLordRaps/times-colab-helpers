@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Add an opt-in, bounded POSIX training journal with caller-owned checkpoint state.
+- Add append-only checkpoint mirroring and explicit ticket-based recovery. A failed
+  publication does not overwrite or prune any previously verified generation.
+- Keep the existing storage API, optional dependencies, and publisher unchanged.
+  No claim of GPU replay equivalence or Drive service durability.
+
 ## 0.2.0
 
 - Introduce a model-agnostic public API for training, judging, ranking, RL and RSI.
