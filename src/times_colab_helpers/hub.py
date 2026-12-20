@@ -18,12 +18,16 @@ from typing import Any
 from .artifacts import hash_file
 from .exceptions import IntegrityError, VisibilityError
 
-_TEXT_SUFFIXES = {".md", ".json", ".txt", ".py", ".yaml", ".yml", ".toml", ".cfg", ".ini"}
+# Formats whose bytes are not text. Everything else is scanned unless it holds a NUL byte.
+_BINARY_SUFFIXES = set(
+    ".safetensors .bin .pt .pth .ckpt .gguf .onnx .h5 .msgpack .npy .npz .parquet .arrow "
+    ".zip .gz .tar .png .jpg .jpeg .webp .gif .mp3 .mp4 .wav .pdf".split()
+)
 _PRIVATE_PATTERNS = {
     "huggingface token": re.compile(r"\bhf_[A-Za-z0-9]{24,}\b"),
     "api key": re.compile(r"\bsk-[A-Za-z0-9_-]{24,}\b"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
-    "email address": re.compile(r"(?<![\w.+-])[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w.-])"),
+    "email address": re.compile(r"(?<![\w.+%-])[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![\w.-])"),
     "user folder path": re.compile(r"(?:[A-Za-z]:[\\/]+Users|/Users|/home)[\\/]+[^\\/\s\"']+"),
 }
 _PLACEHOLDER_DOMAINS = ("@example.com", "@example.org", "@example.net", "@users.noreply.github.com")
@@ -63,6 +67,9 @@ def find_private_details(text: str, *, allow: Collection[str] = ()) -> list[tupl
 def _local_files(folder: Path) -> list[str]:
     names = []
     for path in folder.rglob("*"):
+        parts = path.relative_to(folder).parts
+        if ".git" in parts or (".cache", "huggingface") in zip(parts, parts[1:]):
+            continue  # upload_folder skips these, so there is nothing to verify
         if path.is_symlink():
             raise IntegrityError(f"refusing to upload a symbolic link: {path.name}")
         if path.is_file():
@@ -75,6 +82,17 @@ def _local_files(folder: Path) -> list[str]:
 def _git_blob_sha1(path: Path) -> str:
     data = path.read_bytes()
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def _scan_file(path: Path, allow: Collection[str]) -> set[str]:
+    """Kinds of private detail found in one file, read line by line."""
+    if path.suffix.lower() in _BINARY_SUFFIXES:
+        return set()
+    with path.open("rb") as handle:
+        if b"\0" in handle.read(8192):
+            return set()
+    with path.open(encoding="utf-8", errors="replace") as handle:
+        return {kind for line in handle for kind, _ in find_private_details(line, allow=allow)}
 
 
 def remote_mismatches(api: Any, repo_id: str, folder: str | Path, *, repo_type: str = "model") -> list[str]:
@@ -105,6 +123,7 @@ def upload_private(
     commit_message: str,
     repo_type: str = "model",
     allow: Collection[str] = (),
+    skip_scan: Collection[str] = (),
     attempts: int = 3,
     sleep: Callable[[float], None] = time.sleep,
 ) -> UploadReceipt:
@@ -112,18 +131,19 @@ def upload_private(
 
     Raises :class:`VisibilityError` if the repository already exists and is not
     private, and ``ValueError`` if a text file holds something that looks
-    private. Already matching repositories are left untouched.
+    private. Name a file in ``skip_scan`` to upload it unscanned, for example a
+    dataset of public web text. Already matching repositories are left untouched.
     """
     if attempts < 1:
         raise ValueError("attempts must be positive")
     root = Path(folder)
     names = _local_files(root)
     for name in names:
-        if Path(name).suffix.lower() in _TEXT_SUFFIXES:
-            findings = find_private_details((root / name).read_text(encoding="utf-8"), allow=allow)
-            if findings:
-                kinds = sorted({kind for kind, _ in findings})
-                raise ValueError(f"{name} appears to hold private details ({', '.join(kinds)})")
+        if name in skip_scan:
+            continue
+        kinds = _scan_file(root / name, allow)
+        if kinds:
+            raise ValueError(f"{name} appears to hold private details ({', '.join(sorted(kinds))})")
     api.create_repo(repo_id, repo_type=repo_type, private=True, exist_ok=True)
     if api.repo_info(repo_id, repo_type=repo_type).private is not True:
         raise VisibilityError(f"{repo_id} exists and is not private; nothing was uploaded")

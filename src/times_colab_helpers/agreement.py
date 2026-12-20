@@ -31,7 +31,10 @@ def cohen_kappa(
     if weights not in (None, "linear", "quadratic"):
         raise ValueError("weights must be None, 'linear' or 'quadratic'")
     seen = set(reference) | set(candidate)
-    labels = sorted(seen) if weights else list(seen)
+    try:
+        labels = sorted(seen) if weights else list(seen)
+    except TypeError as error:
+        raise ValueError("weighted kappa needs labels that can be ordered") from error
     position = {label: index for index, label in enumerate(labels)}
     total = len(reference)
 
@@ -108,11 +111,13 @@ def require_agreement(
     min_positive_kappa: float | None = None,
     min_recall: float | None = None,
     min_precision: float | None = None,
+    min_reference_positive: int = 10,
 ) -> AgreementReport:
     """Raise :class:`AgreementError` unless every requested threshold is met.
 
     A missing or undefined value fails. A gate that cannot be computed has not
-    been passed.
+    been passed. So does a reference with fewer than ``min_reference_positive``
+    positive items, because a few matches say little about a judge.
     """
     thresholds = {
         "positive_kappa": min_positive_kappa,
@@ -121,7 +126,11 @@ def require_agreement(
     }
     if all(value is None for value in thresholds.values()):
         raise ValueError("set at least one threshold")
+    if any(value is not None and not math.isfinite(value) for value in thresholds.values()):
+        raise ValueError("thresholds must be finite numbers")
     failures = []
+    if report.reference_positive < min_reference_positive:
+        failures.append(f"reference positives {report.reference_positive} < {min_reference_positive}")
     for name, minimum in thresholds.items():
         if minimum is None:
             continue
@@ -175,16 +184,21 @@ def read_labels(
     """Join a filled label sheet with its key as ``(record, label)`` pairs.
 
     Unlabelled rows are an error unless ``partial=True``; unknown labels and ids
-    are always errors. Each record includes its ``id`` and ``text``.
+    are always errors, as are repeated ids and, unless ``partial=True``, missing
+    rows. Each record includes its ``id`` and ``text``.
     """
     hidden = json.loads(Path(key_path).read_text(encoding="utf-8"))
     pairs = []
+    seen: set[str] = set()
     for line in Path(sheet_path).read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
         if row["id"] not in hidden:
             raise ValueError(f"unknown id in label sheet: {row['id']}")
+        if row["id"] in seen:
+            raise ValueError(f"id appears twice in label sheet: {row['id']}")
+        seen.add(row["id"])
         if row.get("label") is None:
             if partial:
                 continue
@@ -192,4 +206,6 @@ def read_labels(
         if row["label"] not in allowed:
             raise ValueError(f"row {row['id']} has a label outside the allowed set")
         pairs.append(({"id": row["id"], "text": row["text"], **hidden[row["id"]]}, row["label"]))
+    if not partial and len(seen) != len(hidden):
+        raise ValueError(f"{len(hidden) - len(seen)} rows are missing from the label sheet")
     return pairs

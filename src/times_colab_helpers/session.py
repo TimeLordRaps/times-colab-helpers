@@ -33,8 +33,8 @@ def wait_for_gpu(
     With the default ``timeout=0`` it checks once. A missing GPU raises at once,
     because waiting cannot create one.
     """
-    if min_free_bytes < 0 or timeout < 0 or poll <= 0:
-        raise ValueError("need min_free_bytes >= 0, timeout >= 0 and poll > 0")
+    if min_free_bytes < 0 or timeout < 0 or poll <= 0 or index < 0:
+        raise ValueError("need min_free_bytes >= 0, timeout >= 0, poll > 0 and index >= 0")
     read = probe or (lambda: hardware_info(include_gpu=True)["gpu"])
     deadline = clock() + timeout
     while True:

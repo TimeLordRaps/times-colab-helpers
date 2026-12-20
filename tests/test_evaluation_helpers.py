@@ -68,9 +68,13 @@ def test_weighted_kappa_penalises_distant_disagreement_more():
     reference = [0, 0, 1, 1, 2, 2]
     near = [0, 1, 1, 1, 2, 2]
     far = [0, 2, 1, 1, 2, 2]
+    assert cohen_kappa(reference, near, weights="linear") == pytest.approx(0.8)
+    assert cohen_kappa(reference, near, weights="quadratic") == pytest.approx(6 / 7)
     assert cohen_kappa(reference, near, weights="quadratic") > cohen_kappa(
         reference, far, weights="quadratic"
     )
+    with pytest.raises(ValueError, match="ordered"):
+        cohen_kappa([0, None], [0, 1], weights="linear")
 
 
 def test_gate_fails_on_low_recall_even_when_kappa_passes():
@@ -114,3 +118,27 @@ def test_blind_sheet_hides_the_source_and_never_overwrites(tmp_path):
     assert all(by_text[record["text"]] == record["model"] for record, _ in pairs)
     with pytest.raises(ValueError, match="allowed"):
         read_labels(sheet, key, allowed={1})
+
+
+def test_gate_rejects_nan_thresholds_and_tiny_references():
+    missed = agreement_report([2] * 20 + [0] * 20, [0] * 40, positive={2})
+    for bad in (math.nan, math.inf):
+        with pytest.raises(ValueError, match="finite"):
+            require_agreement(missed, min_recall=bad)
+    tiny = agreement_report([2, 2, 2] + [0] * 7, [2, 2, 2] + [0] * 7, positive={2})
+    with pytest.raises(AgreementError, match="reference positives 3 < 10"):
+        require_agreement(tiny, min_recall=0.8)
+    require_agreement(tiny, min_recall=0.8, min_reference_positive=3)
+
+
+def test_read_labels_rejects_repeated_and_missing_rows(tmp_path):
+    sheet, key = tmp_path / "sheet.jsonl", tmp_path / "key.json"
+    blind_label_sheet([{"text": f"passage {i}"} for i in range(4)], sheet, key)
+    lines = [json.dumps({**json.loads(line), "label": 0}) for line in sheet.read_text().splitlines()]
+    sheet.write_text("\n".join([*lines, lines[0]]), encoding="utf-8")
+    with pytest.raises(ValueError, match="twice"):
+        read_labels(sheet, key, allowed={0})
+    sheet.write_text("\n".join(lines[:3]), encoding="utf-8")
+    with pytest.raises(ValueError, match="1 rows are missing"):
+        read_labels(sheet, key, allowed={0})
+    assert len(read_labels(sheet, key, allowed={0}, partial=True)) == 3

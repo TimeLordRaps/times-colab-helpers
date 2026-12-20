@@ -23,7 +23,8 @@ require_agreement(report, min_positive_kappa=0.6, min_recall=0.8)  # raises if u
 ```
 
 Kappa alone can look acceptable while a judge misses half of the positive class,
-so gate on recall too. To collect human labels without showing the labeller which
+so gate on recall too. The gate also fails when the reference holds fewer than ten
+positive items (`min_reference_positive`). To collect human labels without showing the labeller which
 model wrote a text:
 
 ```python
@@ -73,5 +74,6 @@ visibility_report(["account/model"], api=HfApi(), anonymous_api=HfApi(token=Fals
 ```
 
 `upload_private` refuses a repository that is already public, scans text files for
-tokens, email addresses and user folder paths, and compares every file's hash
+tokens, email addresses and user folder paths (pass `skip_scan` for a file that
+legitimately holds them, such as web text), and compares every file's hash
 after uploading. There is deliberately no function that makes anything public.
