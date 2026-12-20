@@ -17,7 +17,7 @@ model, train, or publish anything.
 Install a built wheel, or install from a source checkout:
 
 ```bash
-python -m pip install ./times_colab_helpers-0.2.0-py3-none-any.whl
+python -m pip install ./times_colab_helpers-0.2.1-py3-none-any.whl
 # Development checkout:
 python -m pip install -e '.[dev]'
 ```
@@ -132,6 +132,9 @@ Full checkpoints can stay in a local directory or mounted Google Drive. The
 checkpoint store copies, hashes and reads back a complete checkpoint before
 updating its latest pointer or applying retention. It does not enumerate or
 delete unrelated account storage.
+
+For VM-loss recovery with no remote rename or pruning, use the opt-in
+[durable training journal and mirror](docs/durable-checkpoints.md).
 
 ## Documentation and examples
 

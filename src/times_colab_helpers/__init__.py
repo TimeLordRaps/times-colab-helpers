@@ -9,7 +9,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 _EXPORTS = {
     "ColabWorkflow": ("workflow", "ColabWorkflow"),
@@ -17,6 +17,11 @@ _EXPORTS = {
     "WorkflowResult": ("workflow", "WorkflowResult"),
     "StepContext": ("workflow", "StepContext"),
     "Environment": ("environments", "Environment"),
+    "FullConfig": ("full_stage", "FullConfig"),
+    "full_stage_identity": ("full_stage", "full_stage_identity"),
+    "run_full": ("full_stage", "run_full"),
+    "MirrorTicket": ("durable_mirror", "MirrorTicket"),
+    "DurableCheckpointMirror": ("durable_mirror", "DurableCheckpointMirror"),
     "DriveCheckpointStore": ("storage", "DriveCheckpointStore"),
     "mount_google_drive": ("storage", "mount_google_drive"),
     "storage_capacity": ("storage", "storage_capacity"),
