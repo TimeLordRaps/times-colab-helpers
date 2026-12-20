@@ -134,8 +134,10 @@ class FakeHub:
     def __init__(self, private=True):
         self.repos, self.private, self.uploads = {}, private, 0
 
-    def create_repo(self, repo_id, repo_type, private, exist_ok):
+    def create_repo(self, repo_id, repo_type, private, exist_ok, space_sdk=None):
         assert private is True
+        if repo_type == "space" and space_sdk is None:  # as the real client does
+            raise ValueError("No space_sdk provided")
         self.repos.setdefault(repo_id, {})
 
     def repo_info(self, repo_id, repo_type):
@@ -318,3 +320,14 @@ def test_upload_retries_then_reports_a_copy_that_differs(tmp_path):
     with pytest.raises(IntegrityError, match="model.safetensors"):
         upload_private(hub, "someone/model", export(tmp_path), commit_message="add", sleep=lambda _: None)
     assert hub.uploads == 3
+
+
+def test_upload_private_creates_and_updates_a_space(tmp_path):
+    hub, folder = FakeHub(), export(tmp_path)
+    with pytest.raises(ValueError, match="needs space_sdk"):
+        upload_private(hub, "someone/app", folder, commit_message="add", repo_type="space")
+    assert hub.repos == {}
+    upload_private(hub, "someone/app", folder, commit_message="add", repo_type="space", space_sdk="gradio")
+    (folder / "README.md").write_text("Updated.", encoding="utf-8")
+    again = upload_private(hub, "someone/app", folder, commit_message="update", repo_type="space")
+    assert again.uploaded and hub.uploads == 2

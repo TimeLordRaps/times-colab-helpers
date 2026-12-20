@@ -122,6 +122,7 @@ def upload_private(
     *,
     commit_message: str,
     repo_type: str = "model",
+    space_sdk: str | None = None,
     allow: Collection[str] = (),
     skip_scan: Collection[str] = (),
     attempts: int = 3,
@@ -131,7 +132,7 @@ def upload_private(
 
     Raises :class:`VisibilityError` if the repository already exists and is not
     private, and ``ValueError`` if a text file holds something that looks
-    private. Name a file in ``skip_scan`` to upload it unscanned, for example a
+    private. A new Space also needs ``space_sdk``. Name a file in ``skip_scan`` to upload it unscanned, for example a
     dataset of public web text. Already matching repositories are left untouched.
     """
     if attempts < 1:
@@ -144,7 +145,14 @@ def upload_private(
         kinds = _scan_file(root / name, allow)
         if kinds:
             raise ValueError(f"{name} appears to hold private details ({', '.join(sorted(kinds))})")
-    api.create_repo(repo_id, repo_type=repo_type, private=True, exist_ok=True)
+    # the client rejects creating a Space without an SDK even if it exists, so ask first
+    if not api.repo_exists(repo_id, repo_type=repo_type):
+        options: dict[str, Any] = {}
+        if repo_type == "space":
+            if space_sdk is None:
+                raise ValueError("creating a Space needs space_sdk, for example 'gradio'")
+            options["space_sdk"] = space_sdk
+        api.create_repo(repo_id, repo_type=repo_type, private=True, exist_ok=True, **options)
     if api.repo_info(repo_id, repo_type=repo_type).private is not True:
         raise VisibilityError(f"{repo_id} exists and is not private; nothing was uploaded")
     uploaded = False

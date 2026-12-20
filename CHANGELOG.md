@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Fix `upload_private(repo_type="space")`, which always failed: pass `space_sdk` for a new Space.
+
 ## 0.3.0
 
 - Add interval estimates: Wilson, seeded and clustered bootstrap, and bootstrap differences.
