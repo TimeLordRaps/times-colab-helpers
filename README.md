@@ -17,7 +17,7 @@ model, train, or publish anything.
 Install a built wheel, or install from a source checkout:
 
 ```bash
-python -m pip install ./times_colab_helpers-0.3.1-py3-none-any.whl
+python -m pip install ./times_colab_helpers-0.4.0-py3-none-any.whl
 # Development checkout:
 python -m pip install -e '.[dev]'
 ```

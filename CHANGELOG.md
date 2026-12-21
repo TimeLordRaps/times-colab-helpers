@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Add `choice_judge` (stdlib-only at import; lazy Torch import inside the adapter helper):
+  - `ChoiceRubric`: order-sensitive, SHA-256 hash-pinned single-token multiple-choice rubrics with verbatim data delimiters, first-listed tie breaking, and continuous probability-weighted `expected_score`.
+  - `ChoiceScore`: validated JSONL-ready record keeping unknown/error judgments distinct from numeric scores.
+  - `normalize_option_logprobs`, `resolve_option_token_ids`, and `score_choice_with_adapter` (with fail-closed `disable_adapter()` handling and training-mode restoration).
+  - `distinct_ngram_ratio`, `repetition_penalty`, `dpo_loss_components`, `PreferencePair`, and `select_preference_pairs` with diversity, margin, length-ratio, and rubric-consistency guards for iterative DPO.
+- Base installation remains dependency-free.
+
 ## 0.3.1
 
 - Fix `upload_private(repo_type="space")`, which always failed: pass `space_sdk` for a new Space.

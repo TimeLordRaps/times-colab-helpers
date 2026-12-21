@@ -9,7 +9,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 
 _EXPORTS = {
     "ColabWorkflow": ("workflow", "ColabWorkflow"),
@@ -88,6 +88,17 @@ _EXPORTS = {
     "find_private_details": ("hub", "find_private_details"),
     "UploadReceipt": ("hub", "UploadReceipt"),
     "Visibility": ("hub", "Visibility"),
+    "ChoiceRubric": ("choice_judge", "ChoiceRubric"),
+    "ChoiceScore": ("choice_judge", "ChoiceScore"),
+    "PreferencePair": ("choice_judge", "PreferencePair"),
+    "choice_judge_identity": ("choice_judge", "choice_judge_identity"),
+    "normalize_option_logprobs": ("choice_judge", "normalize_option_logprobs"),
+    "resolve_option_token_ids": ("choice_judge", "resolve_option_token_ids"),
+    "score_choice_with_adapter": ("choice_judge", "score_choice_with_adapter"),
+    "distinct_ngram_ratio": ("choice_judge", "distinct_ngram_ratio"),
+    "repetition_penalty": ("choice_judge", "repetition_penalty"),
+    "dpo_loss_components": ("choice_judge", "dpo_loss_components"),
+    "select_preference_pairs": ("choice_judge", "select_preference_pairs"),
 }
 __all__ = ["__version__", *_EXPORTS]
 
